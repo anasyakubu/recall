@@ -7,7 +7,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "pnpm build:packages && concurrently -k -n db,shared,core,api,web -c gray,blue,cyan,yellow,green \"pnpm dev:db\" \"pnpm --filter @recall/shared dev\" \"pnpm --filter @recall/core dev\" \"pnpm --filter @recall/api dev\" \"pnpm --filter @recall/web dev\"",
+    "dev": "node scripts/setup-env.mjs && pnpm build:packages && concurrently -k -n db,shared,core,api,web -c gray,blue,cyan,yellow,green \"pnpm dev:db\" \"pnpm --filter @recall/shared dev\" \"pnpm --filter @recall/core dev\" \"pnpm --filter @recall/api dev\" \"pnpm --filter @recall/web dev\"",
     "dev:db": "node scripts/dev-db.mjs",
     "build:packages": "pnpm --filter @recall/shared build && pnpm --filter @recall/core build",
     "build": "pnpm build:packages && pnpm --filter @recall/api build && pnpm --filter @recall/workers build && pnpm --filter @recall/web build",

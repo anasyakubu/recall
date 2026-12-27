@@ -1,5 +1,9 @@
+import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
-const project = (name: string, root: string, extra: object = {}) => ({ test: { name, root, include: ['test/**/*.test.{ts,tsx}'], ...extra } });
+const core = resolve(import.meta.dirname, 'packages/core/src');
+/** Server tests load core from source, so that they and their helpers share one copy of it. */
+const alias = [{ find: '@recall/core/jobs', replacement: `${core}/jobs.ts` }, { find: '@recall/core', replacement: `${core}/index.ts` }];
+const project = (name: string, root: string, extra: object = {}) => ({ resolve: { alias }, test: { name, root, include: ['test/**/*.test.{ts,tsx}'], ...extra } });
 export default defineConfig({
   test: {
     globalSetup: ['packages/core/test/setup-db.ts'],

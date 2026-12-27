@@ -61,8 +61,8 @@ const sessionSchema = new Schema({ _id: String, userId: { type: String, index: t
 sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 export const SessionModel = model<SessionRecord>('Session', sessionSchema);
 
-export interface EmailTokenRecord { _id: string; userId: string; purpose: 'verify' | 'reset'; expiresAt: Date }
-const emailTokenSchema = new Schema({ _id: String, userId: { type: String, index: true }, purpose: String, expiresAt: Date }, opts);
+export interface EmailTokenRecord { _id: string; userId: string; purpose: 'verify' | 'reset'; passwordHash: string | null; expiresAt: Date }
+const emailTokenSchema = new Schema({ _id: String, userId: { type: String, index: true }, purpose: String, passwordHash: nstr, expiresAt: Date }, opts);
 emailTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 export const EmailTokenModel = model<EmailTokenRecord>('EmailToken', emailTokenSchema);
 

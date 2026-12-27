@@ -71,6 +71,9 @@ importers:
       helmet:
         specifier: ^9.0.0
         version: 9.0.0
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -202,6 +205,9 @@ importers:
 
   apps/workers:
     dependencies:
+      '@aws-sdk/client-secrets-manager':
+        specifier: ^3.1197.0
+        version: 3.1197.0
       '@recall/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -212,6 +218,9 @@ importers:
       '@types/aws-lambda':
         specifier: ^8.10.166
         version: 8.10.166
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
 
   e2e:
     devDependencies:
@@ -238,9 +247,6 @@ importers:
         specifier: ^1.25.0
         version: 1.25.0(zod@4.6.7)
       '@aws-sdk/client-s3':
-        specifier: ^3.1197.0
-        version: 3.1197.0
-      '@aws-sdk/client-secrets-manager':
         specifier: ^3.1197.0
         version: 3.1197.0
       '@aws-sdk/client-sesv2':
@@ -276,9 +282,6 @@ importers:
       jimp:
         specifier: ^2.4.0
         version: 2.4.0
-      jose:
-        specifier: ^6.3.1
-        version: 6.3.1
       mongoose:
         specifier: ^9.13.6
         version: 9.13.6

@@ -180,8 +180,8 @@ export const attemptFields = {
 
 /* ---------- Synced documents ---------- */
 export type Clock = Record<string, number>;
-interface Synced { id: string; clock: Clock; seq?: number }
-type Fields<T extends z.ZodRawShape> = z.infer<z.ZodObject<T>>;
+export interface Synced { id: string; clock: Clock; seq?: number }
+export type Fields<T extends z.ZodRawShape> = z.infer<z.ZodObject<T>>;
 
 export type Course = Synced & Fields<typeof courseFields>;
 export type Deck = Synced & Fields<typeof deckFields>;

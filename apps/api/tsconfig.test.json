@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.base.json","include":["src","test","../../packages/core/test/helpers.ts","../../packages/core/test/setup-db.ts"],"compilerOptions":{"types":["node"],"paths":{"@recall/core":["../../packages/core/src/index.ts"],"@recall/core/jobs":["../../packages/core/src/jobs.ts"]}}}

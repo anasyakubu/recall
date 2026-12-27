@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import { sendNotification } from 'web-push';
 import type { Env } from '../env.js';
 
 export interface PushTarget { endpoint: string; keys: { p256dh: string; auth: string } }
@@ -8,7 +8,7 @@ export class WebPushSender implements PushSender {
   constructor(private env: Env) {}
   async send(to: PushTarget, payload: object) {
     try {
-      await webpush.sendNotification(to, JSON.stringify(payload), {
+      await sendNotification(to, JSON.stringify(payload), {
         TTL: 3 * 3600, urgency: 'normal', topic: 'review-reminder',
         vapidDetails: { subject: this.env.VAPID_SUBJECT!, publicKey: this.env.VAPID_PUBLIC_KEY!, privateKey: this.env.VAPID_PRIVATE_KEY! },
       });

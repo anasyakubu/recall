@@ -11,6 +11,7 @@ export const signInSchema = z.object({ email: emailSchema, password: z.string().
 export const tokenSchema = z.object({ token: z.string().min(20).max(500) });
 export const forgotSchema = z.object({ email: emailSchema });
 export const resetSchema = z.object({ token: z.string().min(20).max(500), password: passwordSchema });
+export const changePasswordSchema = z.object({ current: z.string().min(1, 'Enter your current password').max(200), password: passwordSchema });
 export const deleteAccountSchema = z.object({ password: z.string().min(1, 'Enter your password').max(200) });
 
 export interface SessionUser { id: string; email: string; createdAt: number; emailDeliverable: boolean }
