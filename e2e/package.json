@@ -1,0 +1,1 @@
+{"name":"@recall/e2e","version":"1.0.0","private":true,"type":"module","devDependencies":{"@playwright/test":"^1.66.1"}}

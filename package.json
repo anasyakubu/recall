@@ -1,0 +1,38 @@
+{
+  "name": "recall",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm build:packages && concurrently -k -n db,shared,core,api,web -c gray,blue,cyan,yellow,green \"pnpm dev:db\" \"pnpm --filter @recall/shared dev\" \"pnpm --filter @recall/core dev\" \"pnpm --filter @recall/api dev\" \"pnpm --filter @recall/web dev\"",
+    "dev:db": "node scripts/dev-db.mjs",
+    "build:packages": "pnpm --filter @recall/shared build && pnpm --filter @recall/core build",
+    "build": "pnpm build:packages && pnpm --filter @recall/api build && pnpm --filter @recall/workers build && pnpm --filter @recall/web build",
+    "typecheck": "pnpm -r --no-bail typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:live-ai": "RUN_LIVE_AI=1 vitest run --project core packages/core/test/ai.live.test.ts",
+    "test:e2e": "pnpm --filter @recall/e2e test",
+    "seed": "pnpm --filter @recall/api seed",
+    "synth": "pnpm --filter @recall/infra synth"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "mongodb-memory-server": "^12.1.0",
+    "prettier": "^3.10.3",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"@recall/workers","version":"1.0.0","private":true,"type":"module","dependencies":{"@recall/core":"workspace:*","@recall/shared":"workspace:*"},"devDependencies":{"@types/aws-lambda":"^8.10.166"}}
