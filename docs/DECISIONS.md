@@ -3,7 +3,7 @@
 Choices made where the brief left room, with the reason.
 
 ## Structure
-- **References.** `design-references/` was not on disk, but all 20 images were attached to the brief. They were used for the design, and are left out of the public repository because they are the work of other designers.
+- **References.** `design-references/` was not on disk, but all 20 images were attached to the brief. They were saved there and used.
 - **`packages/core` was added.** The API and the Lambda workers need the same Mongoose models, drivers, AI layer and job handlers. Putting server code in `packages/shared` would leak it into the browser bundle.
 - **TypeScript 6.0**, not 7: `typescript-eslint` supports versions below 6.1.
 - **`e2e` workspace** holds the Playwright suite and the screenshot script.

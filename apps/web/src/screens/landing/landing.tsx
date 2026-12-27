@@ -6,7 +6,6 @@ import { cx } from '../../lib/cx';
 import { reducedMotion } from '../../lib/theme';
 import { Next } from '../../ui/icons';
 import { ButtonLink, Logo, Segments } from '../../ui/kit';
-import { COVERS } from './covers';
 import { MOMENTS } from './moments';
 
 const Hero3d = lazy(() => import('./hero3d'));
@@ -31,7 +30,7 @@ const STEPS = [
 ];
 
 function Hero() {
-  const track = useRef<HTMLDivElement>(null), words = useRef<HTMLDivElement>(null), progress = useRef(0), top = useRef(0), [mode, setMode] = useState<'wait' | '3d' | 'still'>('wait'), [step, setStep] = useState(-1), [ready, setReady] = useState(false);
+  const track = useRef<HTMLDivElement>(null), progress = useRef(0), [mode, setMode] = useState<'wait' | '3d' | 'still'>('wait'), [step, setStep] = useState(-1), [ready, setReady] = useState(false);
   useEffect(() => {
     if (reducedMotion() || !webgl()) { setMode('still'); return; }
     // The text comes first. The scene loads once the page has settled.
@@ -40,46 +39,35 @@ function Hero() {
   }, []);
   useEffect(() => {
     if (mode !== '3d') return;
-    const read = () => { const el = track.current, w = words.current; if (!el || !w) return; top.current = Math.max(innerHeight * 0.58, (w.offsetParent as HTMLElement).offsetTop + w.offsetTop + w.offsetHeight + 28); const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight))); progress.current = p; setStep(STEPS.findLastIndex((s) => p >= s.at)); };
+    const read = () => { const el = track.current; if (!el) return; const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight))); progress.current = p; setStep(STEPS.findLastIndex((s) => p >= s.at)); };
     read(); addEventListener('scroll', read, { passive: true }); addEventListener('resize', read);
     return () => { removeEventListener('scroll', read); removeEventListener('resize', read); };
   }, [mode]);
   const still = mode === 'still';
   return (
-    <div ref={track} className={cx('relative bg-sunken text-ink', !still && 'h-[380dvh] motion-reduce:h-auto')}>
+    <div ref={track} className={cx('relative bg-sun text-block', !still && 'h-[380dvh] motion-reduce:h-auto')}>
       <div className={cx('flex flex-col overflow-hidden', still ? 'min-h-dvh' : 'sticky top-0 h-dvh motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-dvh')}>
-        <header className="relative z-2 mx-auto flex w-full max-w-[84rem] items-center justify-between px-5 py-4 md:px-10 md:py-6"><Logo /><ButtonLink to="/sign-in" variant="line" size="sm" className="!h-10 md:!h-11 md:!px-5">Sign in</ButtonLink></header>
-        <div className="relative z-1 mx-auto w-full max-w-[84rem] px-5 text-center md:px-10">
-          <div ref={words} inert={step >= 0} className={cx('transition duration-300 ease-out', step >= 0 && '-translate-y-6 opacity-0')}>
-            <h1 className="mx-auto mt-[2dvh] max-w-[13ch] font-display text-[clamp(2.6rem,12.2vw,4.5rem)] leading-[0.9] font-extrabold tracking-[-0.035em] md:mt-[3dvh] md:text-[clamp(4rem,min(9vw,13dvh),8.5rem)]">Remember what you study</h1>
-            <p className="mx-auto mt-5 max-w-[46ch] text-lg text-balance text-ink-2 md:text-xl">Recall turns your lectures, chapters and notes into flashcards, and shows each one right before you would forget it.</p>
-            <ButtonLink to="/sign-up" size="lg" iconEnd={Next} className="mt-6">Start free</ButtonLink>
+        <header className="relative z-2 mx-auto flex w-full max-w-[84rem] items-center justify-between px-5 py-4 md:px-10 md:py-6"><Logo /><ButtonLink to="/sign-in" variant="blockLine" size="sm" className="!h-10 md:!h-11 md:!px-5">Sign in</ButtonLink></header>
+        <div className="relative z-1 mx-auto w-full max-w-[84rem] px-5 md:px-10">
+          <div inert={step >= 0} className={cx('transition duration-300 ease-out', step >= 0 && '-translate-y-6 opacity-0')}>
+            <h1 className="mt-[3dvh] max-w-[9ch] font-display text-[clamp(3.4rem,min(12.5vw,17dvh),10rem)] leading-[0.88] font-extrabold tracking-[-0.03em]">Remember what you study</h1>
+            <div className="mt-6 flex max-w-xl flex-col items-start gap-5 md:mt-8"><p className="max-w-[34ch] text-lg font-medium md:text-xl">Recall turns your lectures, chapters and notes into flashcards, and shows each one right before you would forget it.</p><ButtonLink to="/sign-up" variant="block" size="lg" iconEnd={Next}>Start free</ButtonLink></div>
           </div>
-          {!still && <div aria-live="off" className="absolute inset-x-5 top-[3dvh] md:inset-x-10">{STEPS.map((s, i) => <div key={s.title} aria-hidden={step !== i} className={cx('absolute inset-x-0 transition duration-300 ease-out', step === i ? '' : i < step ? '-translate-y-6 opacity-0' : 'translate-y-6 opacity-0')}><p className="t-display !text-[clamp(2.25rem,5.5vw,4.75rem)]">{s.title}</p><p className="mx-auto mt-4 max-w-[38ch] text-lg text-balance text-ink-2 md:text-xl">{s.text}</p></div>)}</div>}
+          {!still && <div aria-live="off" className="absolute inset-x-5 top-[3dvh] md:inset-x-10">{STEPS.map((s, i) => <div key={s.title} aria-hidden={step !== i} className={cx('absolute max-w-xl transition duration-300 ease-out', step === i ? '' : i < step ? '-translate-y-6 opacity-0' : 'translate-y-6 opacity-0')}><p className="t-display !text-[clamp(2.25rem,5.5vw,4.75rem)]">{s.title}</p><p className="mt-4 max-w-[38ch] text-lg font-medium md:text-xl">{s.text}</p></div>)}</div>}
         </div>
-        {still ? <Still /> : <div className={cx('absolute inset-0 transition-opacity duration-500 motion-reduce:hidden', ready ? 'opacity-100' : 'opacity-0')} aria-hidden>{mode === '3d' && <Suspense fallback={null}><Hero3d progress={progress} top={top} area={track as RefObject<HTMLElement>} onReady={() => setReady(true)} onFail={() => { setMode('still'); setStep(-1); }} /></Suspense>}</div>}
+        {still ? <Still /> : <div className={cx('absolute inset-0 transition-opacity duration-500 motion-reduce:hidden', ready ? 'opacity-100' : 'opacity-0')} aria-hidden>{mode === '3d' && <Suspense fallback={null}><Hero3d progress={progress} area={track as RefObject<HTMLElement>} onReady={() => setReady(true)} onFail={() => { setMode('still'); setStep(-1); }} /></Suspense>}</div>}
       </div>
     </div>
-  );
-}
-/** The fan as a drawing, for people who prefer no movement and for browsers without WebGL. */
-function Fan() {
-  return (
-    <div aria-hidden className="mt-10 flex justify-center px-4 pb-[8%] md:mt-14">{COVERS.toReversed().map((v, i) => { const k = i - (COVERS.length - 1) / 2; return (
-      <svg key={v.name} viewBox="0 0 108 144" className={cx('w-[30%] max-w-64 shrink-0 rounded-[11%/8.250%] shadow-lift', i > 0 && '-ml-[15%] md:-ml-[4.500%]')} style={{ transform: `translateY(${k * k * 4.5}%) rotate(${k * 8}deg)`, background: v.color, color: v.ink }}>
-        <g fill="currentColor" className="font-display"><text x="10" y="22" fontSize="15" fontWeight="700">{v.name}</text>{v.glyph && <text x="54" y="124" fontSize="118" fontWeight="800" textAnchor="middle">{v.glyph}</text>}{v.fills.map((d) => <path key={d} d={d} />)}</g>
-        <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">{v.lines.map((d) => <path key={d} d={d} />)}</g>
-      </svg>); })}</div>
   );
 }
 /** The same idea without movement: one card at six moments, with the gaps between them drawn to widen. */
 function Still() {
   return (
-    <><Fan /><figure data-testid="still" className="mx-auto mt-auto w-full max-w-[84rem] px-5 pt-14 pb-10 md:px-10">
-      <div className="flex items-end">{MOMENTS.map((x, i) => <div key={x.label} className="min-w-0 flex-[1_1_0]" style={{ marginLeft: `${x.space}%` }}><span className={cx('block aspect-[3/4] rounded-[14%/10.5%] p-[10%]', i % 2 ? '-rotate-2' : 'rotate-1')} style={{ background: COVERS[i]!.color, color: COVERS[i]!.ink }}><span className="block h-[5%] rounded-full bg-current" /><span className="mt-[12%] block h-[5%] w-2/3 rounded-full bg-current opacity-40" /></span></div>)}</div>
-      <div className="mt-3 flex">{MOMENTS.map((x) => <span key={x.label} className="flex min-w-0 flex-[1_1_0] text-xs font-semibold whitespace-nowrap last:justify-end sm:text-base sm:last:justify-start" style={{ marginLeft: `${x.space}%` }}>{x.label}</span>)}</div>
+    <figure data-testid="still" className="mx-auto mt-auto w-full max-w-[84rem] px-5 pt-14 pb-10 md:px-10">
+      <div className="flex items-end">{MOMENTS.map((x, i) => <div key={x.label} className="min-w-0 flex-[1_1_0]" style={{ marginLeft: `${x.space}%` }}><span className={cx('block aspect-[3/4] rounded-[14%/10.5%] border-2 border-block bg-white p-[10%]', i % 2 ? '-rotate-2' : 'rotate-1')}><span className="block h-[5%] rounded-full bg-block" /><span className="mt-[12%] block h-[5%] w-2/3 rounded-full bg-block/40" /></span></div>)}</div>
+      <div className="mt-3 flex">{MOMENTS.map((x) => <span key={x.label} className="min-w-0 flex-[1_1_0] text-xs font-semibold sm:text-base" style={{ marginLeft: `${x.space}%` }}>{x.label}</span>)}</div>
       <figcaption className="mt-6 max-w-[52ch] font-medium">One card over two months. Each time you remember it, the gap grows.</figcaption>
-    </figure></>
+    </figure>
   );
 }
 
