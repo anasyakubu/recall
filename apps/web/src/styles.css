@@ -114,3 +114,5 @@
 @keyframes grow-side { from { transform: scaleX(0); } }
 .grow-up { transform-origin: bottom; animation: grow-up 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .grow-side { transform-origin: left; animation: grow-side 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+[data-focus] .toasts { top: calc(4rem + env(safe-area-inset-top)); bottom: auto; }

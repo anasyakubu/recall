@@ -84,7 +84,7 @@ function Play({ quiz, start }: { quiz: Quiz; start: Attempt }) {
         <Answer q={q} value={given ? given.value : value} given={given} error={error} onChange={(v) => { setValue(v); setError(''); }} />
         <div aria-live="polite">{given && <Feedback q={q} given={given} onOverride={() => put({ ...answers, [q.id]: { ...given, correct: true, overridden: true } })} />}</div>
       </main>
-      <footer className="sticky bottom-0 -mx-4 flex gap-2 bg-canvas px-4 py-3 md:static md:mx-0 md:px-0">{given ? <Button size="lg" iconEnd={Next} onClick={next} className="max-md:flex-1">{pos + 1 >= n ? 'See results' : 'Next question'}</Button> : <><Button size="lg" onClick={check} className="max-md:flex-1">Check answer</Button><Button size="lg" variant="line" onClick={() => put({ ...answers, [q.id]: { value: '', correct: false, overridden: false } })}>I don’t know</Button></>}</footer>
+      <footer className="sticky bottom-0 -mx-4 flex gap-2 bg-canvas px-4 py-3 md:static md:mx-0 md:px-0">{given ? <Button size="lg" iconEnd={Next} onClick={next} className="max-md:flex-1">{pos + 1 >= n ? 'See results' : 'Next question'}</Button> : <><Button size="lg" onClick={check} className="max-md:flex-1">Check answer</Button><Button size="lg" variant="line" className="max-md:!px-5" onClick={() => put({ ...answers, [q.id]: { value: '', correct: false, overridden: false } })}>I don’t know</Button></>}</footer>
     </div>
   );
 }

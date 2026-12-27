@@ -93,6 +93,7 @@ function Desk({ study, deckId, again }: { study: Study; deckId: string | undefin
   const live = <p aria-live="assertive" className="sr-only" data-testid="announce">{say}</p>;
   if (!card || !item || !f || !preview || ended) {
     if (rated.length) return <>{live}<Summary rated={rated} settled={writes.current} settings={settings} left={queue.counts.total} waiting={queue.waiting[0]?.unit.due ?? null} onUndo={undo} onMore={again} /></>;
+    if (!model.current.cards.length) return <div className="page">{live}<Empty title="You have no cards yet" action={<><ButtonLink to="/materials/add">Add material</ButtonLink><ButtonLink to="/decks?new=1" variant="line">Write cards</ButtonLink></>}>Recall can suggest cards from your files, or you can write them yourself.</Empty></div>;
     return <div className="page">{live}<Empty title="Nothing is due" action={<><ButtonLink to="/today">Go to Today</ButtonLink>{deckId && <ButtonLink to="/review" variant="line" reloadDocument={false}>Review all decks</ButtonLink>}</>}>{queue.waiting.length ? `The next card comes back in ${formatInterval(queue.waiting[0]!.unit.due - now())}.` : queue.held.fresh ? `You have met your limit of ${settings.newPerDay} new cards for today. You can change it in Settings.` : 'You have reviewed everything that is scheduled for today.'}</Empty></div>;
   }
   const total = rated.length + queue.counts.total + queue.waiting.filter((w) => w.unit.due < now() + 20 * 60_000).length;

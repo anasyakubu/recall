@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test --trace off",
-    "screenshots": "playwright test -c tools shots.spec.ts --trace off",
+    "screenshots": "playwright test -c tools shots.spec.ts --trace off && playwright test -c tools/states.config.ts --trace off",
     "metrics": "playwright test -c tools/metrics.config.ts --trace off",
     "typecheck": "tsc --noEmit"
   },

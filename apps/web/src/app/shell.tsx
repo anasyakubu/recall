@@ -1,7 +1,7 @@
 import { plural } from '@recall/shared';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useMatches, useNavigate, useNavigation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useMatches, useNavigate, useNavigation } from 'react-router';
 import type { Icon } from '@phosphor-icons/react';
 import { recoverReviews } from '../data/store';
 import { db, openDb, pendingFor } from '../data/db';
@@ -13,6 +13,7 @@ import { cx } from '../lib/cx';
 import { useSession } from '../lib/session';
 import { setTheme } from '../lib/theme';
 import { Books, Cards, Chart, Gear, Offline, Plus, Quiz, SignOut, Synced, Syncing, Today, User, Warning } from '../ui/icons';
+import { arrived } from '../ui/toast';
 import { ButtonLink, Confirm, Logo, Menu } from '../ui/kit';
 
 const NAV: { to: string; label: string; icon: Icon }[] = [
@@ -63,6 +64,10 @@ export function AppShell() {
   useEffect(() => { if (theme) setTheme(theme); }, [theme]);
   const onboarded = useLiveQuery(async () => { const s = await db().settings.toCollection().first(); return s ? s.onboardedAt !== null : undefined; }, []);
   useEffect(() => { if (onboarded === false && !location.pathname.startsWith('/welcome')) void go('/welcome', { replace: true }); }, [onboarded, go]);
+  const { pathname } = useLocation();
+  // In a review or a quiz the buttons sit at the bottom, so messages move to the top.
+  useEffect(() => { document.documentElement.toggleAttribute('data-focus', bare); return () => document.documentElement.removeAttribute('data-focus'); }, [bare]);
+  useEffect(() => { arrived(pathname); }, [pathname]);
   if (!user) return null;
   if (bare) return <main className="min-h-dvh"><Outlet /></main>;
   return (

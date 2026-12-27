@@ -34,14 +34,14 @@ export default function Today() {
       <section aria-labelledby="now" className={cx('relative overflow-hidden px-4 py-8 md:rounded-block md:p-12', total || isNew ? 'bg-sun text-block' : 'bg-sunken')}>
         <div className="relative z-1 flex min-h-[46dvh] flex-col justify-between gap-10 md:min-h-[22rem]">
           <Headline study={study} isNew={isNew} />
-          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex flex-col gap-2 sm:flex-row">
               {isNew ? <><ButtonLink to="/materials/add" size="lg" variant="block" icon={Plus}>Add material</ButtonLink><ButtonLink to="/decks?new=1" size="lg" variant="blockLine">Write cards</ButtonLink></>
                 : total ? <ButtonLink to="/review" size="lg" variant="block" iconEnd={Next}>Start review</ButtonLink>
                   : waiting ? <ButtonLink to="/review" size="lg" iconEnd={Next}>Continue learning</ButtonLink> : <><ButtonLink to="/materials/add" size="lg" icon={Plus}>Add material</ButtonLink><ButtonLink to="/quizzes/new" size="lg" variant="line">Take a quiz</ButtonLink></>}
             </div>
             {!isNew && (
-              <dl className="grid w-full grid-cols-2 gap-x-10 gap-y-5 md:w-auto md:min-w-80">
+              <dl className="grid w-full grid-cols-2 gap-x-10 gap-y-5 lg:w-auto lg:min-w-80">
                 <div className="col-span-full"><dt className="mb-2 flex justify-between text-sm font-semibold"><span>Goal for today</span><span className="tabular-nums">{stats.reviews} of {stats.goal}</span></dt><dd><Segments value={stats.reviews} max={stats.goal} label="Goal for today" on={total ? 'bg-block' : 'bg-ink'} off={total ? 'bg-block/20' : 'bg-line'} cap={20} /></dd></div>
                 <Fact name="Streak" value={plural(stats.streak.current, 'day')} /><Fact name="Studied today" value={formatDuration(stats.timeMs)} />
               </dl>
@@ -85,7 +85,7 @@ function Forecast({ study: { cards, settings, at, deckIds } }: { study: Study & 
   return (
     <section aria-labelledby="week"><h2 id="week" className="t-h2 mb-4">The next seven days</h2>
       {sum ? <ol className="grid h-44 grid-cols-7 items-end gap-2">{days.map((d, i) => <li key={d.day} className="flex h-full flex-col justify-end gap-1.5 text-center"><span className="t-fig text-sm">{d.due || ''}</span><span aria-hidden className={cx('rounded-control', i ? 'bg-cobalt' : 'bg-ink', !d.due && 'opacity-15')} style={{ height: `${Math.max(4, (d.due / max) * 100)}%` }} /><span className="text-xs whitespace-nowrap text-ink-2">{i ? dayName(d.day) : <><span className="md:max-lg:hidden">Today</span><span aria-hidden className="hidden md:max-lg:inline">Now</span></>}<span className="sr-only">: {plural(d.due, 'card')} due</span></span></li>)}</ol>
-        : <p className="text-ink-2">Cards show up here once you have reviewed them for the first time.</p>}
+        : <p className="text-ink-2">{cards.some((c) => c.units.some((u) => u.state > 0)) ? 'No card is due in the next seven days.' : 'Cards show up here once you have reviewed them for the first time.'}</p>}
       {reminder && <p className="mt-4 text-sm text-ink-2">You will get a reminder at {settings.reminders.time} if something is due.</p>}
     </section>
   );
@@ -112,7 +112,7 @@ function Reading({ m }: { m: Material }) {
 function HowItWorks() {
   return (
     <section aria-labelledby="how" className="md:col-span-full"><h2 id="how" className="t-h2">How it works from here</h2>
-      <div className="mt-6 grid gap-8 md:grid-cols-[2fr_3fr] md:items-center"><Strip gaps={[0, 0.1, 0.35, 0.9, 1.9]} className="h-24 text-[5rem] md:h-32" bar="bg-cobalt" />
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-14"><Strip gaps={[0, 0.1, 0.35, 0.9, 1.9]} className="h-20 text-[min(5rem,14vw)] md:h-32 md:text-[5rem]" bar="bg-cobalt" />
         <p className="max-w-prose text-lg text-ink-2">A card you know well comes back after a day, then a few days, then weeks. One you forget comes back in minutes. You only spend time on what you are about to lose.</p></div></section>
   );
 }

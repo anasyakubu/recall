@@ -65,7 +65,7 @@ export function useActivity(go: (to: string) => void) {
       void queries.invalidateQueries({ queryKey: ['usage'] });
       void syncNow().then(() => {
         if (j.status === 'failed') toast({ text: `${kindName(j)}: ${j.error?.message ?? 'something went wrong.'}`, tone: 'error' });
-        else if (location.pathname + location.search !== resultLink(j)) toast({ text: resultText(j), action: { label: 'Open', run: () => go(resultLink(j)) } });
+        else if (location.pathname + location.search !== resultLink(j)) toast({ text: resultText(j), to: resultLink(j).split('?')[0]!, action: { label: 'Open', run: () => go(resultLink(j)) } });
       });
     }
   }, [jobs, go]);
