@@ -17,3 +17,7 @@ export const MIN_RETENTION_SAMPLE = 20;
 export const LANGUAGES = [
   'Same as the material', 'English', 'French', 'Spanish', 'Portuguese', 'German', 'Italian', 'Arabic', 'Hausa', 'Igbo', 'Yoruba', 'Swahili', 'Hindi', 'Chinese (Simplified)', 'Japanese', 'Korean',
 ] as const;
+
+export const MAX_PUSH_OPS = 200;
+export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+export const CARD_TYPES = ['basic', 'reversed', 'cloze'] as const;

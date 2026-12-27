@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.base.json","include":["src","test","vite.config.ts"],"compilerOptions":{"jsx":"react-jsx","lib":["ES2023","DOM","DOM.Iterable","WebWorker"],"types":["vite/client","vite-plugin-pwa/client","node"],"paths":{"@/*":["./src/*"]}}}

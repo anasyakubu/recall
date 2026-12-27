@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_PUSH_OPS } from './constants.js';
 import { cardTypeSchema, idSchema, questionTypeSchema, reviewLogSchema, timezoneSchema, type Artifact, type Attempt, type Card, type Course, type Deck, type Draft, type Material, type Quiz, type ReviewLog, type SettingsDoc } from './entities.js';
 
 export interface ApiErrorBody { error: { code: string; message: string; fields?: Record<string, string> } }
@@ -27,7 +28,6 @@ export const syncOpSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('log'), opId: idSchema, log: reviewLogSchema }),
 ]);
 export type SyncOp = z.infer<typeof syncOpSchema>;
-export const MAX_PUSH_OPS = 200;
 export const pushSchema = z.object({ ops: z.array(syncOpSchema).min(1).max(MAX_PUSH_OPS) });
 export interface PushResponse { applied: string[]; rejected: { opId: string; code: string; message: string }[]; serverTime: number }
 
@@ -92,7 +92,6 @@ export interface UsageView { ai: { used: number; limit: number }; pages: { used:
 
 /* ---------- Media ---------- */
 export const createMediaSchema = z.object({ id: idSchema, mime: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/gif']), size: z.number().int().positive() });
-export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 /* ---------- Push ---------- */
 export const pushSubscriptionSchema = z.object({
