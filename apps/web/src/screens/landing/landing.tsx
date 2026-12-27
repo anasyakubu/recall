@@ -84,15 +84,15 @@ function FromPage() {
         <svg viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden className="hidden h-80 w-full self-center md:block"><path d="M0 120 C60 120 40 60 100 60 M0 120 C60 120 40 255 100 255" fill="none" stroke="var(--cobalt)" strokeWidth="3" vectorEffect="non-scaling-stroke" /></svg>
         <span aria-hidden className="mx-auto h-10 w-[3px] bg-cobalt md:hidden" />
         <div className="space-y-6 md:space-y-10">
-          <div className="stage h-60 md:h-64"><button type="button" onClick={() => setFlipped(!flipped)} aria-label={flipped ? 'Answer: osmosis. Turn the card over' : 'Question: What is the movement of water through a partially permeable membrane called? Turn the card over'} className="slab block size-full rounded-block text-left" data-side={flipped ? 'back' : 'front'}><span className="slab-core bg-lilac" />
-            <Side name="front"><span className="t-h2 !text-[1.6rem]">What is the movement of water through a partially permeable membrane called?</span><span className="text-sm text-ink-2">Tap to turn</span></Side><Side name="back"><span className="t-h1">Osmosis</span><span className="w-fit rounded-[7px] rounded-bl-none bg-cobalt-soft px-2 py-0.5 text-sm font-semibold text-cobalt">Page 12</span></Side></button></div>
+          <div className="stage h-60 md:max-lg:h-80 lg:h-64"><button type="button" onClick={() => setFlipped(!flipped)} className="slab block size-full rounded-block text-left" data-side={flipped ? 'back' : 'front'}><span className="slab-core bg-lilac" />
+            <Side name="front" hidden={flipped}><span className="t-h2 !text-[1.6rem]">What is the movement of water through a partially permeable membrane called?</span><span className="text-sm text-ink-2">Tap to turn</span></Side><Side name="back" hidden={!flipped}><span className="t-h1">Osmosis</span><span className="w-fit rounded-[7px] rounded-bl-none bg-cobalt-soft px-2 py-0.5 text-sm font-semibold text-cobalt">Page 12</span></Side></button></div>
           <fieldset className="rounded-block bg-sky p-6 text-block"><legend className="float-left mb-4 t-h3">Which of these needs energy?</legend><div className="clear-both space-y-2">{['Osmosis', 'Active transport'].map((o) => { const right = o === 'Active transport', on = picked === o; return <button key={o} type="button" aria-pressed={on} onClick={() => setPicked(o)} className={cx('flex min-h-12 w-full items-center rounded-card px-4 text-left font-semibold transition-colors duration-100', on ? (right ? 'bg-sage' : 'bg-coral') : 'bg-white hover:bg-white/80')}>{o}</button>; })}</div><p role="status" className="mt-3 min-h-6 text-sm font-medium">{picked === null ? '' : picked === 'Osmosis' ? 'Not quite. Osmosis needs no energy, see page 12.' : 'Right. Carrier proteins use energy from respiration.'}</p></fieldset>
         </div>
       </div>
     </section>
   );
 }
-const Side = ({ name, children }: { name: 'front' | 'back'; children: ReactNode }) => <span className={cx('slab-face absolute inset-0 flex flex-col justify-between rounded-block border border-line bg-raised p-6 shadow-lift', `slab-${name}`)}>{children}</span>;
+const Side = ({ name, hidden, children }: { name: 'front' | 'back'; hidden: boolean; children: ReactNode }) => <span aria-hidden={hidden} className={cx('slab-face absolute inset-0 flex flex-col justify-between rounded-block border border-line bg-raised p-6 shadow-lift', `slab-${name}`)}>{children}</span>;
 
 function Anywhere() {
   const ref = useRef<HTMLDivElement>(null), seen = useInView(ref, { once: true, amount: 0.6 }), [n, setN] = useState(0);

@@ -30,9 +30,12 @@ export const hasDb = () => current !== null;
 export async function getMeta<T>(k: string, fallback: T): Promise<T> { return ((await db().meta.get(k))?.v as T | undefined) ?? fallback; }
 export const setMeta = (k: string, v: unknown) => db().meta.put({ k, v });
 
-export async function deleteDb(userId: string) { if (current?.userId === userId) { current.close(); current = null; } await Dexie.delete(`recall_${userId}`); }
+/** Where reviews wait until they are in the database. See `store.ts`. */
+export const unsavedKey = (userId: string) => `recall:unsaved:${userId}`;
+const forget = (userId: string) => { try { localStorage.removeItem(unsavedKey(userId)); } catch { /* Nothing was stored. */ } };
+export async function deleteDb(userId: string) { forget(userId); if (current?.userId === userId) { current.close(); current = null; } await Dexie.delete(`recall_${userId}`); }
 /** Removes local databases left by anyone else who used this device. */
-export async function deleteOtherDbs(keep: string) { for (const n of await Dexie.getDatabaseNames()) if (n.startsWith('recall_') && n !== `recall_${keep}`) await Dexie.delete(n); }
+export async function deleteOtherDbs(keep: string) { for (const n of await Dexie.getDatabaseNames()) if (n.startsWith('recall_') && n !== `recall_${keep}`) { forget(n.slice(7)); await Dexie.delete(n); } }
 export async function pendingFor(userId: string): Promise<number> {
   if (!(await Dexie.exists(`recall_${userId}`))) return 0;
   if (current?.userId === userId) return current.outbox.count();

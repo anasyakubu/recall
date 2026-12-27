@@ -1,1 +1,17 @@
-{"name":"@recall/e2e","version":"1.0.0","private":true,"type":"module","devDependencies":{"@playwright/test":"^1.66.1"}}
+{
+  "name": "@recall/e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test --trace off",
+    "screenshots": "playwright test -c tools shots.spec.ts --trace off",
+    "metrics": "playwright test metrics.spec.ts -c tools --trace off",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "mongodb-memory-server": "^12.1.0"
+  }
+}

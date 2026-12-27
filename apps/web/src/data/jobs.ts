@@ -8,7 +8,7 @@ import { db } from './db';
 import { useOnline } from './hooks';
 import { queries } from './queries';
 import { syncNow } from './sync';
-import { isReading } from './uploads';
+import { isReading, useUploads } from './uploads';
 
 const KEY = ['jobs'];
 export const isRunning = (j: JobView) => j.status === 'queued' || j.status === 'running';
@@ -39,7 +39,13 @@ export function resultText(j: JobView): string {
 /** Follows background work with growing pauses, and starts over quickly when something changes. Mounted once, in the app shell. */
 export function useActivity(go: (to: string) => void) {
   const online = useOnline(), jobs = useJobs(), seen = useRef(new Map<string, string>());
-  const reading = useLiveQuery(() => db().material.filter((m) => m.deletedAt === null && isReading(m)).count(), [], 0);
+  const sent = useUploads((s) => s.list.filter((u) => u.phase === 'done' && u.materialId).map((u) => u.materialId!).join());
+  // A material can change on the server while a download runs, and is then left out of it. So a file that was just sent
+  // counts as being read until this device has seen how it ended.
+  const reading = useLiveQuery(async () => {
+    const ids = sent ? sent.split(',') : [], [open, mine] = await Promise.all([db().material.filter((m) => m.deletedAt === null && isReading(m)).primaryKeys(), db().material.bulkGet(ids)]);
+    return new Set([...open, ...ids.filter((_, i) => !mine[i] || (mine[i].deletedAt === null && mine[i].status === 'uploading'))]).size;
+  }, [sent], 0);
   const active = jobs.filter(isRunning).length + reading;
   const marker = jobs.map((j) => `${j.id}${j.status}${j.progress.done}`).join();
   useEffect(() => {

@@ -130,7 +130,8 @@ export async function runGenerate(s: Services, job: JobRecord, ctx: RunContext):
   const existing = await existingItems(job.userId, input, plan.materialIds, job._id);
   const saved = new Map((await loadSaved(job._id)).map((x) => [x.index, x]));
   const todo = plan.sections.filter((x) => !saved.has(x.index));
-  const report = () => JobModel.updateOne({ _id: job._id }, { $set: { progress: { done: saved.size, total: plan.sections.length }, updatedAt: Date.now() } });
+  // Sections finish side by side, so a slower write must not move the count back.
+  const report = () => JobModel.updateOne({ _id: job._id }, { $max: { 'progress.done': saved.size }, $set: { 'progress.total': plan.sections.length, updatedAt: Date.now() } });
   await report();
 
   let failure: unknown = null;

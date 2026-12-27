@@ -2,7 +2,7 @@ import {
   applyRating, clozeToPlain, deriveUnits, ENTITY_DEFAULTS, mergeFields, type Card, type Clock, type EntityName, type RatingLog, type RatingValue, type ReviewLog, type SettingsDoc, type SyncOp, type Unit,
 } from '@recall/shared';
 import { now } from './clock';
-import { db } from './db';
+import { db, unsavedKey } from './db';
 import { syncSoon } from './sync';
 
 export const newId = () => crypto.randomUUID();
@@ -52,14 +52,26 @@ export async function create(entity: 'course' | 'deck' | 'card' | 'attempt', pat
 export const remove = (entity: EntityName, ids: string[]) => { const deletedAt = now(); return change(ids.map((id) => ({ entity, id, patch: { deletedAt } }))); };
 export const restore = (entity: EntityName, ids: string[]) => change(ids.map((id) => ({ entity, id, patch: { deletedAt: null } })));
 
-async function addLog(log: ReviewLog, units: (c: Card) => Promise<Unit[]>) {
+/**
+ * Reviews on their way to IndexedDB. A page that closes loses writes that have not finished, so each review is first
+ * noted here, which is instant, and taken off once it is stored. What is left over is stored at the next start.
+ */
+const noted = (userId: string): ReviewLog[] => { try { return JSON.parse(localStorage.getItem(unsavedKey(userId)) ?? '[]') as ReviewLog[]; } catch { return []; } };
+const note = (userId: string, list: ReviewLog[]) => { try { if (list.length) localStorage.setItem(unsavedKey(userId), JSON.stringify(list)); else localStorage.removeItem(unsavedKey(userId)); } catch { /* Without this storage the normal write still happens. */ } };
+export async function recoverReviews(): Promise<void> { await Promise.all(noted(db().userId).map(store)); }
+
+function addLog(log: ReviewLog): Promise<void> { const { userId } = db(); note(userId, [...noted(userId), log]); return store(log); }
+/** Safe to repeat: a review that is already stored is left alone. */
+async function store(log: ReviewLog) {
   const d = db();
   await d.transaction('rw', d.log, d.card, d.outbox, async () => {
+    if (await d.log.get(log.id)) return;
     await d.log.add(log);
     const card = await d.card.get(log.cardId);
-    if (card) await d.card.update(card.id, { units: await units(card) });
+    if (card) await d.card.update(card.id, { units: deriveUnits(card, await d.log.where('cardId').equals(card.id).toArray()) });
     await queue({ type: 'log', opId: newId(), log }, `log:${log.id}`);
   });
+  note(d.userId, noted(d.userId).filter((l) => l.id !== log.id));
   syncSoon();
 }
 export function makeRating(card: Card, unit: Unit, rating: RatingValue, durationMs: number, retention: number): { log: RatingLog; unit: Unit } {
@@ -67,9 +79,9 @@ export function makeRating(card: Card, unit: Unit, rating: RatingValue, duration
   const log: RatingLog = { kind: 'rating', id: newId(), cardId: card.id, ord: unit.ord, reviewedAt, deviceId, rating, durationMs: Math.min(Math.round(durationMs), 3_600_000), retention };
   return { log, unit: applyRating(unit, rating, reviewedAt, retention) };
 }
-const replay = async (c: Card) => deriveUnits(c, await db().log.where('cardId').equals(c.id).toArray());
-export const saveRating = (log: RatingLog) => addLog(log, replay);
-export const undoRating = (log: RatingLog) => addLog({ kind: 'undo', id: newId(), cardId: log.cardId, ord: log.ord, reviewedAt: Math.max(now(), log.reviewedAt), deviceId, targetId: log.id }, replay);
+export const saveRating = (log: RatingLog) => addLog(log);
+export const undoRating = (log: RatingLog) => addLog({ kind: 'undo', id: newId(), cardId: log.cardId, ord: log.ord, reviewedAt: Math.max(now(), log.reviewedAt), deviceId, targetId: log.id });
 
 /** A one-line version of card text for lists. */
-export const plain = (s: string) => clozeToPlain(s).replace(/```[\s\S]*?```/g, (m) => m.replace(/```\w*/g, '')).replace(/[*_`#>]|\$\$?/g, '').replace(/\s+/g, ' ').trim();
+const mathToPlain = (s: string) => s.replace(/\$\$?([^$\n]+)\$\$?/g, (_, m: string) => m.replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, '$1').replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1 / $2').replace(/\\([a-zA-Z]+)/g, '$1').replace(/[{}\\]/g, ''));
+export const plain = (s: string) => mathToPlain(clozeToPlain(s)).replace(/```[\s\S]*?```/g, (m) => m.replace(/```\w*/g, '')).replace(/[*_`#>]|\$\$?/g, '').replace(/\s+/g, ' ').trim();

@@ -28,7 +28,7 @@ export default function Library() {
   const empty = !all.length && !courses.length, chosen = all.filter((m) => picked.includes(m.id));
   return (
     <div className="page">
-      <PageHead title="Materials" actions={!empty && <><Button variant="line" icon={Folder} onClick={() => setNewCourse(true)}>New course</Button><ButtonLink to="/materials/add" icon={Plus}>Add material</ButtonLink></>} />
+      <PageHead title="Materials" actions={!empty && <><Button variant="line" icon={Folder} className="max-sm:!px-4" onClick={() => setNewCourse(true)}>New course</Button><ButtonLink to="/materials/add" icon={Plus} className="max-sm:!px-4">Add material</ButtonLink></>} />
       {empty ? (
         <Empty title="Start with one file" action={<ButtonLink to="/materials/add" icon={Plus}>Add material</ButtonLink>}>Slides, a chapter, a Word document or a photo of your notes. Recall reads it once and keeps every page findable.</Empty>
       ) : <>

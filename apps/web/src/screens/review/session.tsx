@@ -42,7 +42,7 @@ function Desk({ study, deckId, again }: { study: Study; deckId: string | undefin
   const preview = useMemo(() => (item ? previewRatings(item.unit, now(), settings.retention) : null), [item, settings.retention, turn]);
   useLayoutEffect(() => { shownAt.current = performance.now(); }, [turn]);
 
-  const store = (job: () => Promise<unknown>) => { writes.current = writes.current.then(job).catch(() => { toast({ text: 'This device could not save your last rating. Check that it has free storage.', tone: 'error' }); }); };
+  const store = (job: Promise<unknown>) => { writes.current = Promise.all([writes.current, job]).catch(() => { toast({ text: 'This device could not save your last rating. Check that it has free storage.', tone: 'error' }); }); };
   const put = (cardId: string, change: (c: Card) => Card) => { model.current.cards = model.current.cards.map((c) => (c.id === cardId ? change(c) : c)); };
   const flip = useCallback(() => {
     if (!f) return;
@@ -60,19 +60,19 @@ function Desk({ study, deckId, again }: { study: Study; deckId: string | undefin
     exit.current = way ?? { x: rating === 1 ? -360 : rating === 2 ? -120 : rating === 3 ? 360 : 120, y: rating === 2 || rating === 4 ? -160 : 0 };
     put(card.id, (c) => ({ ...c, units: c.units.map((u) => (u.ord === unit.ord ? unit : u)) })); model.current.logs = [...model.current.logs, log];
     setRated((l) => [...l, { item, card, before: item.unit, log, after: unit }]);
-    store(() => saveRating(log));
+    store(saveRating(log));
     advance(`${RATINGS[rating - 1]!.label}. Back in ${formatInterval(unit.due - log.reviewedAt)}.`, card.id);
   };
   const undo = () => {
     const last = rated.at(-1); if (!last) return;
     put(last.card.id, (c) => ({ ...c, units: c.units.map((u) => (u.ord === last.before.ord ? last.before : u)) })); model.current.logs = model.current.logs.filter((l) => l.id !== last.log.id);
-    exit.current = { x: 0, y: 60 }; setRated((l) => l.slice(0, -1)); store(() => undoRating(last.log));
+    exit.current = { x: 0, y: 60 }; setRated((l) => l.slice(0, -1)); store(undoRating(last.log));
     setNext({ queue: queueOf(model.current, now(), deckId), item: last.item }); setSide('front'); setSeen(false); setTurn((t) => t + 1); setEnded(false); setSay(`Rating removed. Question: ${plain(faces(last.card, last.item.unit.ord).q.text)}`);
   };
   const suspend = () => {
     if (!card) return; const { id } = card;
-    put(id, (c) => ({ ...c, suspended: true })); store(() => save('card', id, { suspended: true })); exit.current = { x: 0, y: 200 }; advance('Card suspended.', id);
-    toast({ text: 'Card suspended. It will not come up again until you resume it.', action: { label: 'Undo', run: () => { put(id, (c) => ({ ...c, suspended: false })); store(() => save('card', id, { suspended: false })); setNext((n) => (n.item ? { ...n, queue: queueOf(model.current, now(), deckId) } : pick())); } } });
+    put(id, (c) => ({ ...c, suspended: true })); store(save('card', id, { suspended: true })); exit.current = { x: 0, y: 200 }; advance('Card suspended.', id);
+    toast({ text: 'Card suspended. It will not come up again until you resume it.', action: { label: 'Undo', run: () => { put(id, (c) => ({ ...c, suspended: false })); store(save('card', id, { suspended: false })); setNext((n) => (n.item ? { ...n, queue: queueOf(model.current, now(), deckId) } : pick())); } } });
   };
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e) => {

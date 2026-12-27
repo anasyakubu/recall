@@ -105,7 +105,7 @@ export function Choices<T extends string | number>({ label, options, value, onCh
   );
 }
 export function Checkbox({ label, hideLabel, className, ...p }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { label: ReactNode; hideLabel?: boolean }) {
-  return <label className={cx('inline-flex min-h-6 items-center gap-2.5', className)}><input type="checkbox" {...p} className="size-5 shrink-0 cursor-pointer accent-ink" /><span className={hideLabel ? 'sr-only' : ''}>{label}</span></label>;
+  return <label className={cx('inline-flex min-h-6 items-center gap-2.5', className)}><input type="checkbox" {...p} className="check" /><span className={hideLabel ? 'sr-only' : ''}>{label}</span></label>;
 }
 
 /* ---------- Dialog and menu ---------- */
@@ -183,11 +183,11 @@ export function Note({ tone = 'plain', children, action, className }: { tone?: '
 export function Empty({ title, children, action, className }: { title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return <div className={cx('flex flex-col items-start gap-4 rounded-block bg-sunken p-6 md:p-10', className)}><Strip gaps={[0, 0.12, 0.35, 0.8]} className="h-9 text-[2.25rem]" bar="bg-line-strong" /><div className="max-w-prose space-y-1.5"><h2 className="t-h2">{title}</h2>{children && <div className="text-ink-2">{children}</div>}</div>{action && <div className="flex flex-wrap gap-2">{action}</div>}</div>;
 }
-export function PageHead({ title, back, actions, children }: { title: ReactNode; back?: { to: string; label: string }; actions?: ReactNode; children?: ReactNode }) {
+export function PageHead({ title, back, actions, menu, children }: { title: ReactNode; back?: { to: string; label: string }; actions?: ReactNode; menu?: ReactNode; children?: ReactNode }) {
   return (
     <header className="mb-6 md:mb-8">
       {back && <Link to={back.to} className="-ml-1 mb-2 inline-flex h-8 items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-ink-2 hover:text-ink"><BackIcon size={16} aria-hidden />{back.label}</Link>}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"><h1 tabIndex={-1} className="t-h1 min-w-0 max-w-[24ch]">{title}</h1>{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}</div>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"><div className={cx('flex min-w-0 items-center justify-between gap-2', Boolean(menu) && 'max-md:w-full')}><h1 tabIndex={-1} className="t-h1 min-w-0 max-w-[24ch]">{title}</h1>{menu && <div className="shrink-0 self-start">{menu}</div>}</div>{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}</div>
       {children && <div className="mt-2 max-w-prose text-ink-2">{children}</div>}
     </header>
   );

@@ -6,7 +6,7 @@ export interface Point { key: string; label: string; value: number | null; text:
 export function Chart({ title, note, summary, rows, head, children, action }: { title: string; note?: ReactNode; summary: string; rows: [string, string][]; head: [string, string]; children: ReactNode; action?: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="min-w-0"><div className="mb-1 flex items-start justify-between gap-3"><h2 id={id} className="t-h2">{title}</h2>{action}</div>{note && <p className="mb-5 max-w-prose text-sm text-ink-2">{note}</p>}
+    <section aria-labelledby={id} className="min-w-0"><div className="mb-1 flex flex-wrap items-start justify-between gap-3"><h2 id={id} className="t-h2">{title}</h2>{action}</div>{note && <p className="mb-5 max-w-prose text-sm text-ink-2">{note}</p>}
       <div role="img" aria-label={summary}>{children}</div>
       <details className="mt-3 text-sm"><summary className="w-fit cursor-pointer rounded-md font-medium text-ink-2 hover:text-ink">Show as table</summary><div className="mt-2 max-h-72 max-w-md overflow-y-auto" tabIndex={0} role="group" aria-label={`${title}, table`}><table className="w-full text-left"><thead><tr>{head.map((h, i) => <th key={h} className={cx('sticky top-0 bg-canvas py-1.5 font-semibold', i > 0 && 'text-right')}>{h}</th>)}</tr></thead><tbody>{rows.map(([a, b]) => <tr key={a} className="border-t border-line"><td className="py-1.5">{a}</td><td className="py-1.5 text-right tabular-nums">{b}</td></tr>)}</tbody></table></div></details>
     </section>
@@ -27,7 +27,7 @@ export function Bars({ data, className, highlight }: { data: Point[]; className?
         <div className="absolute inset-0 flex items-end gap-[2px]">{data.map((d, i) => <div key={d.key} onPointerEnter={() => setHover(i)} onPointerDown={() => setHover(i)} className="flex h-full min-w-0 flex-1 items-end"><span className={cx('grow-up block w-full max-w-7 rounded-t-[4px]', hover === null || hover === i ? 'opacity-100' : 'opacity-45', d.key === highlight ? 'bg-ink' : 'bg-chart-1')} style={{ height: d.value ? `max(3px, ${(d.value / top) * 100}%)` : 0 }} /></div>)}</div>
         {hover !== null && <Tip x={((hover + 0.5) / data.length) * 100}>{data[hover]!.text}</Tip>}
       </div>
-      <span /><div className="relative mt-1.5 h-4 text-xs text-ink-3">{data.map((d, i) => d.tick && <span key={d.key} className="absolute whitespace-nowrap" style={{ left: `${((i + 0.5) / data.length) * 100}%`, transform: `translateX(${i === 0 ? '-0.25rem' : i > data.length * 0.9 ? '-100%' : '-50%'})` }}>{d.tick}</span>)}</div>
+      <span /><div className="relative mt-1.5 h-4 text-xs text-ink-3">{data.map((d, i) => d.tick && <span key={d.key} className={cx('absolute whitespace-nowrap', i > data.length * 0.78 && i < data.length - 1 && data.at(-1)!.tick && 'max-sm:hidden')} style={{ left: `${((i + 0.5) / data.length) * 100}%`, transform: `translateX(${i === 0 ? '-0.25rem' : i > data.length * 0.9 ? '-100%' : '-50%'})` }}>{d.tick}</span>)}</div>
     </div>
   );
 }
@@ -47,7 +47,7 @@ export function Line({ data, target, targetLabel, min = 0 }: { data: Point[]; ta
         {data.map((d, i) => d.value !== null && <span key={d.key} className={cx('absolute size-2 -translate-1/2 rounded-full bg-chart-1 ring-2 ring-canvas', hover === i && 'size-2.5')} style={{ left: `${x(i)}%`, top: `${y(Math.max(min, d.value))}%` }} />)}
         {hover !== null && <Tip x={x(hover)}>{data[hover]!.text}</Tip>}
       </div>
-      <span /><div className="relative mt-1.5 mr-2 h-4 text-xs text-ink-3">{data.map((d, i) => d.tick && <span key={d.key} className="absolute whitespace-nowrap" style={{ left: `${x(i)}%`, transform: `translateX(${i === 0 ? '0' : i === n - 1 ? '-100%' : '-50%'})` }}>{d.tick}</span>)}</div>
+      <span /><div className="relative mt-1.5 mr-2 h-4 text-xs text-ink-3">{data.map((d, i) => d.tick && <span key={d.key} className={cx('absolute whitespace-nowrap', i > data.length * 0.78 && i < data.length - 1 && data.at(-1)!.tick && 'max-sm:hidden')} style={{ left: `${x(i)}%`, transform: `translateX(${i === 0 ? '0' : i === n - 1 ? '-100%' : '-50%'})` }}>{d.tick}</span>)}</div>
     </div>
   );
 }

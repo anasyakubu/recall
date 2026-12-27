@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useMatches, useNavigate, useNavigation } from 'react-router';
 import type { Icon } from '@phosphor-icons/react';
+import { recoverReviews } from '../data/store';
 import { db, openDb, pendingFor } from '../data/db';
 import { useOnline } from '../data/hooks';
 import { useActivity } from '../data/jobs';
@@ -20,11 +21,11 @@ const NAV: { to: string; label: string; icon: Icon }[] = [
 
 // Every screen inside the shell reads this person's database, so it opens before any of them renders.
 const current = useSession.getState().user;
-if (current) openDb(current.id);
+if (current) { openDb(current.id); void recoverReviews().catch(() => undefined); }
 
 /** One quiet line that says where your changes are. */
 export function SyncStatus({ className, long }: { className?: string; long?: boolean }) {
-  const { phase, error } = useSync(), online = useOnline(), pending = useLiveQuery(() => db().outbox.count(), [], 0);
+  const { phase, error } = useSync(), online = useOnline(), pending = useLiveQuery(() => db().outbox.count(), []);
   const [slow, setSlow] = useState(false);
   // Most passes take a moment. Only mention the ones that do not.
   useEffect(() => { if (phase !== 'syncing') { setSlow(false); return; } const t = setTimeout(() => setSlow(true), 1500); return () => clearTimeout(t); }, [phase]);
@@ -33,7 +34,7 @@ export function SyncStatus({ className, long }: { className?: string; long?: boo
       : slow ? { icon: Syncing, text: 'Syncing', tip: 'Sending and receiving changes' }
         : pending ? { icon: Syncing, text: `${pending} to sync`, tip: `${plural(pending, 'change')} waiting to be sent` } : { icon: Synced, text: 'Synced', tip: 'Everything is saved to your account' };
   return (
-    <button type="button" data-testid="sync-status" data-pending={pending} title={s.tip} onClick={() => { void syncNow(); }} className={cx('inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink-2 hover:bg-sunken', phase === 'failed' && online && 'text-danger', className)}>
+    <button type="button" data-testid="sync-status" data-pending={pending ?? ''} title={s.tip} onClick={() => { void syncNow(); }} className={cx('inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink-2 hover:bg-sunken', pending === undefined && 'invisible', phase === 'failed' && online && 'text-danger', className)}>
       <s.icon size={18} aria-hidden /><span role="status" className={long ? '' : 'sr-only lg:not-sr-only'}>{s.text}</span>
     </button>
   );
@@ -74,7 +75,7 @@ export function AppShell() {
             {NAV.map((n) => <NavLink key={n.to} to={n.to} className={({ isActive }) => cx('inline-flex h-10 items-center rounded-full px-3 text-[0.95rem] font-semibold transition-colors duration-100 lg:px-4', isActive ? 'bg-ink text-on-ink' : 'text-ink-2 hover:bg-sunken hover:text-ink')}>{n.label}</NavLink>)}
           </nav>
           <SyncStatus />
-          <ButtonLink to="/materials/add" size="sm" variant="line" icon={Plus} className="max-md:h-10"><span className="max-xs:sr-only">Add material</span></ButtonLink>
+          <ButtonLink to="/materials/add" size="sm" variant="line" icon={Plus} className="max-lg:size-10 max-lg:!p-0"><span className="max-lg:sr-only">Add material</span></ButtonLink>
           <Menu label="Account" items={[{ label: 'Settings', icon: Gear, run: () => open('/settings') }, { label: 'Sign out', icon: SignOut, run: quit.ask }]} trigger={(p) => <button {...p} type="button" aria-label="Account" title={user.email} className="grid size-10 place-items-center rounded-full bg-sunken hover:bg-line"><User size={20} aria-hidden /></button>} />
         </div>
         <div aria-hidden className={cx('absolute inset-x-0 -bottom-px h-0.5 origin-left bg-cobalt transition-transform duration-500 ease-out', nav.state === 'loading' ? 'scale-x-75' : 'scale-x-0 duration-100')} />

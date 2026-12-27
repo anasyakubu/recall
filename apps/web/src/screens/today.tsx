@@ -41,7 +41,7 @@ export default function Today() {
                   : waiting ? <ButtonLink to="/review" size="lg" iconEnd={Next}>Continue learning</ButtonLink> : <><ButtonLink to="/materials/add" size="lg" icon={Plus}>Add material</ButtonLink><ButtonLink to="/quizzes/new" size="lg" variant="line">Take a quiz</ButtonLink></>}
             </div>
             {!isNew && (
-              <dl className="grid w-full gap-x-10 gap-y-5 md:w-auto md:min-w-80 md:grid-cols-2">
+              <dl className="grid w-full grid-cols-2 gap-x-10 gap-y-5 md:w-auto md:min-w-80">
                 <div className="col-span-full"><dt className="mb-2 flex justify-between text-sm font-semibold"><span>Goal for today</span><span className="tabular-nums">{stats.reviews} of {stats.goal}</span></dt><dd><Segments value={stats.reviews} max={stats.goal} label="Goal for today" on={total ? 'bg-block' : 'bg-ink'} off={total ? 'bg-block/20' : 'bg-line'} cap={20} /></dd></div>
                 <Fact name="Streak" value={plural(stats.streak.current, 'day')} /><Fact name="Studied today" value={formatDuration(stats.timeMs)} />
               </dl>
@@ -84,7 +84,7 @@ function Forecast({ study: { cards, settings, at, deckIds } }: { study: Study & 
   const reminder = settings.reminders.enabled && settings.reminders.days.includes(weekday(addDays(studyDay(at, settings.timezone, settings.dayRollover), 1)));
   return (
     <section aria-labelledby="week"><h2 id="week" className="t-h2 mb-4">The next seven days</h2>
-      {sum ? <ol className="grid h-44 grid-cols-7 items-end gap-2">{days.map((d, i) => <li key={d.day} className="flex h-full flex-col justify-end gap-1.5 text-center"><span className="t-fig text-sm">{d.due || ''}</span><span aria-hidden className={cx('rounded-control', i ? 'bg-cobalt' : 'bg-ink', !d.due && 'opacity-15')} style={{ height: `${Math.max(4, (d.due / max) * 100)}%` }} /><span className="text-xs text-ink-2">{i ? dayName(d.day) : 'Today'}<span className="sr-only">: {plural(d.due, 'card')} due</span></span></li>)}</ol>
+      {sum ? <ol className="grid h-44 grid-cols-7 items-end gap-2">{days.map((d, i) => <li key={d.day} className="flex h-full flex-col justify-end gap-1.5 text-center"><span className="t-fig text-sm">{d.due || ''}</span><span aria-hidden className={cx('rounded-control', i ? 'bg-cobalt' : 'bg-ink', !d.due && 'opacity-15')} style={{ height: `${Math.max(4, (d.due / max) * 100)}%` }} /><span className="text-xs whitespace-nowrap text-ink-2">{i ? dayName(d.day) : <><span className="md:max-lg:hidden">Today</span><span aria-hidden className="hidden md:max-lg:inline">Now</span></>}<span className="sr-only">: {plural(d.due, 'card')} due</span></span></li>)}</ol>
         : <p className="text-ink-2">Cards show up here once you have reviewed them for the first time.</p>}
       {reminder && <p className="mt-4 text-sm text-ink-2">You will get a reminder at {settings.reminders.time} if something is due.</p>}
     </section>

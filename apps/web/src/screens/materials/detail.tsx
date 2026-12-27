@@ -12,7 +12,7 @@ import { syncNow, useSync } from '../../data/sync';
 import { isReading, rereading } from '../../data/uploads';
 import { api, isOffline, messageOf } from '../../lib/api';
 import { cx } from '../../lib/cx';
-import { Edit, Open, Trash } from '../../ui/icons';
+import { Down, Edit, Open, Trash } from '../../ui/icons';
 import { Area, Button, ButtonLink, Empty, Loading, Menu, Note, PageHead, Pulse, SearchField, Segments, TabPanel, Tabs } from '../../ui/kit';
 import { Cite, Quoted } from '../../ui/source';
 import { toast } from '../../ui/toast';
@@ -30,7 +30,7 @@ export default function Detail() {
   if (!m) return <div className="page"><Empty title="This material is not here" action={<ButtonLink to="/materials">Open materials</ButtonLink>}>It may have been deleted on another device.</Empty></div>;
   return (
     <div className="page">
-      <PageHead title={m.title} back={{ to: '/materials', label: 'Materials' }} actions={<>{m.status === 'ready' && m.ocrReviewed && <MakeButton m={m} />}<OpenFile m={m} /><MaterialMenu m={m} onDeleted={() => { void go('/materials', { replace: true }); }} /></>}>
+      <PageHead title={m.title} back={{ to: '/materials', label: 'Materials' }} actions={<>{m.status === 'ready' && m.ocrReviewed && <MakeButton m={m} />}<OpenFile m={m} /></>} menu={<MaterialMenu m={m} onDeleted={() => { void go('/materials', { replace: true }); }} />}>
         {m.status === 'ready' && <p>{unitText(m)}{m.emptyPassages ? `, ${m.emptyPassages} without text` : ''}{m.ocrPassages ? `. ${m.ocrPassages === m.passageCount ? 'Text' : `Text on ${plural(m.ocrPassages, m.unitName)}`} was recognized from pictures.` : ''}</p>}
       </PageHead>
       {m.status === 'failed' ? <Failed m={m} /> : m.status !== 'ready' ? <ReadingNow m={m} /> : !m.ocrReviewed ? <CheckText m={m} /> : <Workspace m={m} />}
@@ -150,7 +150,7 @@ function SourceText({ m, focus, quote, onFocus }: { m: Material; focus: number |
   if (!q.data) return isOffline(q.error) ? <Empty title="Not saved on this device">Open a material once while online and its text stays here for later.</Empty> : <Note tone="error" action={<Button size="sm" onClick={() => { void q.refetch(); }}>Try again</Button>}>{messageOf(q.error)}</Note>;
   return (
     <div ref={box} className="flex h-full flex-col overflow-hidden lg:rounded-block lg:bg-sunken">
-      {q.data.length > 1 && <div className="flex items-center gap-3 py-2 lg:px-6 lg:pt-4"><label className="text-sm font-semibold" htmlFor="jump">Go to</label><select id="jump" value={focus ?? 0} onChange={(e) => onFocus(Number(e.target.value))} className="field h-10 min-w-0 flex-1 truncate py-1">{q.data.map((p) => <option key={p.index} value={p.index}>{p.label}{p.heading && !p.label.includes(p.heading) ? `: ${p.heading}` : ''}</option>)}</select></div>}
+      {q.data.length > 1 && <div className="flex items-center gap-3 py-2 lg:px-6 lg:pt-4"><label className="text-sm font-semibold" htmlFor="jump">Go to</label><span className="relative min-w-0 flex-1"><select id="jump" value={focus ?? 0} onChange={(e) => onFocus(Number(e.target.value))} className="field h-10 appearance-none truncate py-1 pr-9">{q.data.map((p) => <option key={p.index} value={p.index}>{p.label}{p.heading && !p.label.includes(p.heading) ? `: ${p.heading}` : ''}</option>)}</select><Down size={16} aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" /></span></div>}
       <div className="min-h-0 flex-1 space-y-1 lg:overflow-y-auto lg:px-3 lg:pb-6" tabIndex={0} role="group" aria-label="Pages">
         {q.data.map((p) => (
           <article key={p.index} data-passage={p.index} tabIndex={-1} aria-label={p.label} className={cx('scroll-mt-20 rounded-card py-4 transition-colors duration-200 lg:px-3', focus === p.index && 'bg-cobalt-soft max-lg:-mx-4 max-lg:px-4')}>
