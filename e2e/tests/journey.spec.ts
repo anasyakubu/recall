@@ -62,7 +62,7 @@ test('signing out leaves nothing behind for the next person on the same device',
 
 test('a forgotten password can be reset by mail', async ({ page }) => {
   const email = await signUp(page); await page.context().clearCookies(); await page.evaluate(() => localStorage.clear());
-  await page.goto('/sign-in'); await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  await page.goto('/sign-in'); await page.getByRole('link', { name: 'Forgot your password?' }).click(); await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
   await page.getByLabel('Email').fill(email); await page.getByRole('button', { name: /link|send/i }).click();
   const link = new URL(await mailLink(email, '/reset-password')); await page.goto(link.pathname + link.search);
   await page.getByLabel('New password').fill('another long password'); await page.getByRole('button', { name: 'Save password' }).click();

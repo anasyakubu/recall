@@ -19,7 +19,7 @@ Choices made where the brief left room, with the reason.
 - Edits carry a timestamp per field. The later one wins; ties are broken by comparing values, so all devices agree. Client clocks are corrected with the server time learned on each sync.
 - Undo is itself a review log that points at the one it cancels. Logs stay immutable and devices still converge.
 - Each log stores the desired retention used at the time, and fuzz is off. Replay gives the same result everywhere, even after settings change.
-- Two-sided cards and cloze cards have one schedule per side or gap, stored as `units` on the card.
+- Two-sided cards and cloze cards have one schedule per side or gap, stored as `units` on the card. Only one of them comes up per day, because seeing one gives the others away.
 
 ## Materials
 - `.docx` files have no fixed pages, so citations point to numbered sections split at headings. Word's saved page breaks are used as well when present.
@@ -46,7 +46,7 @@ Choices made where the brief left room, with the reason.
 ## Added while building
 - **Confirmation links** carry a hash of the password chosen at that sign-up. If two people sign up with one address, only the password that belongs to the opened link counts.
 - **Large scans ask first.** If recognizing a file would use most of the day's pages, the job waits for a yes.
-- **Deleting a material** keeps cards you accepted. Their source link then says that the material is gone.
+- **Deleting a material** asks whether to keep or delete what was made from it. "Delete" removes cards that cite it, and quizzes and summaries made from it alone. Anything made from several materials stays. A kept card still shows the sentence it cites.
 - **Abandoned jobs** are picked up by a sweep that runs with the reminder dispatcher.
 - **Queue visibility timeout** is 16 minutes, not six times the Lambda timeout. A lease on the job stops double work, so retries can be quick.
 - **API entry file** is `src/index.ts`. Vercel picks its entry by name, and `app.ts` or `server.ts` would be found first.
@@ -59,6 +59,7 @@ Choices made where the brief left room, with the reason.
 - Edits waiting to be sent are combined per item, and each batch has an ID, so a lost answer from the server cannot apply it twice.
 - The device keeps checking until it has seen every upload and job finish.
 - Text of a material is kept on the device after it was opened once.
+- A message such as "Cards moved" appears only after the change is saved on the device.
 - Signing out deletes everything on the device. If something was not sent yet, the app says so first.
 - The quiz clock stops while the app is hidden.
 

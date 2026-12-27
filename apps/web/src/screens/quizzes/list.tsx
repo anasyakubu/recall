@@ -31,7 +31,7 @@ export default function Quizzes() {
               <Link to={`/quizzes/${q.id}`} className="grid min-h-20 min-w-0 flex-1 items-center gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_9rem] lg:grid-cols-[minmax(0,1fr)_14rem_9rem]"><span className="min-w-0"><span className="t-h3 block truncate group-hover:underline group-hover:underline-offset-4">{q.title}</span><span className="text-sm text-ink-2">{plural(q.questions.length, 'question')}, made {ago(q.createdAt, now(), settings.timezone)}</span></span>
                 {last ? <Segments value={last.score ?? 0} max={last.total} label={`Last score for ${q.title}`} on="bg-cobalt" className="max-lg:hidden" /> : <span className="max-lg:hidden" />}<span className="text-sm font-semibold md:text-right">{open ? 'In progress' : last ? `${last.score} of ${last.total} right` : 'Not taken yet'}</span></Link>
               {last && <ButtonLink to={`/results/${last.id}`} size="sm" variant="line" className="max-sm:hidden">Results</ButtonLink>}
-              <Menu label={`Options for ${q.title}`} items={[{ label: 'Rename', icon: Edit, run: () => setRenaming(q) }, { label: 'Delete quiz', icon: Trash, danger: true, run: () => { void remove('quiz', [q.id]); toast({ text: 'Quiz deleted', action: { label: 'Undo', run: () => { void restore('quiz', [q.id]); } } }); } }]} />
+              <Menu label={`Options for ${q.title}`} items={[{ label: 'Rename', icon: Edit, run: () => setRenaming(q) }, { label: 'Delete quiz', icon: Trash, danger: true, run: async () => { await remove('quiz', [q.id]); toast({ text: 'Quiz deleted', action: { label: 'Undo', run: () => { void restore('quiz', [q.id]); } } }); } }]} />
             </li>
           );
         })}</ul>}

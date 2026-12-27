@@ -56,13 +56,16 @@ It is the logo, the landing scene, the session summary, the schedule on a card, 
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `canvas` | `#FFFFFF` | `#121019` | Page |
-| `sunken` | `#F3F3F6` | `#0C0A12` | Panels, inputs, toolbars |
-| `surface` | `#FFFFFF` | `#1C1A26` | Cards on sunken |
+| `sunken` | `#F3F3F6` | `#1A1823` | Panels, inputs, toolbars |
+| `surface` | `#FFFFFF` | `#211F2C` | Cards on sunken |
 | `raised` | `#FFFFFF` | `#282535` | Menus, dialogs, review card |
 | `line` | `#DEDDE6` | `#383446` | Hairlines, input borders |
 | `ink` | `#14121F` | `#F5F3FB` | Text, primary buttons |
 | `ink-2` | `#565266` | `#B5B0C6` | Secondary text |
-| `ink-3` | `#6F6B80` | `#918BA6` | Hints, axis labels |
+| `ink-3` | `#6B6779` | `#9D97B1` | Hints, axis labels. Checked at 4.5:1 on canvas and sunken |
+| `line-strong` | `#8A869B` | `#7A7490` | Edges of inputs and buttons, 3:1 |
+| `cobalt-soft` | `#E9EBFD` | `#2A2B50` | Source tags, notices |
+| `danger-soft` | `#FDEBE6` | `#43231D` | Error panels |
 | `on-ink` | `#FFFFFF` | `#14121F` | Text on primary buttons |
 | `cobalt` | `#3D4EE0` | `#94A0FF` | Links, focus ring, main data series |
 | `danger` | `#C2321A` | `#FF8E75` | Destructive actions, errors |

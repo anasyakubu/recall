@@ -80,11 +80,11 @@ function Item({ m, picked, onPick }: { m: Material; picked: boolean; onPick: (on
 }
 
 export function MaterialMenu({ m, onDeleted }: { m: Material; onDeleted?: () => void }) {
-  const online = useOnline(), [open, setOpen] = useState<'rename' | 'move' | 'delete' | null>(null), close = () => setOpen(null);
+  const online = useOnline(), [open, setOpen] = useState<'rename' | 'move' | 'delete' | null>(null), [course, setCourse] = useState(m.courseId), close = () => setOpen(null);
   return <>
-    <Menu label={`Options for ${m.title}`} items={[{ label: 'Rename', icon: Edit, run: () => setOpen('rename') }, { label: 'Move to course', icon: Folder, run: () => setOpen('move') }, { label: online ? 'Delete' : 'Delete (needs a connection)', icon: Trash, danger: true, disabled: !online, run: () => setOpen('delete') }]} />
+    <Menu label={`Options for ${m.title}`} items={[{ label: 'Rename', icon: Edit, run: () => setOpen('rename') }, { label: 'Move to course', icon: Folder, run: () => { setCourse(m.courseId); setOpen('move'); } }, { label: online ? 'Delete' : 'Delete (needs a connection)', icon: Trash, danger: true, disabled: !online, run: () => setOpen('delete') }]} />
     <Rename doc={open === 'rename' ? { id: m.id, name: m.title } : null} title="Rename material" onClose={close} onSave={(title) => save('material', m.id, { title })} />
-    <Dialog open={open === 'move'} onClose={close} title="Move to course" footer={<Button onClick={close}>Done</Button>}><CourseSelect value={m.courseId} onChange={(courseId) => { void save('material', m.id, { courseId }); }} /></Dialog>
+    <Dialog open={open === 'move'} onClose={close} title="Move to course" footer={<Button disabled={course === m.courseId} onClick={async () => { close(); await save('material', m.id, { courseId: course }); toast({ text: 'Material moved' }); }}>Move</Button>}><CourseSelect value={course} onChange={setCourse} /></Dialog>
     <DeleteMaterial m={m} open={open === 'delete'} onClose={close} onDeleted={onDeleted} />
   </>;
 }
