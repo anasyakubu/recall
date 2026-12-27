@@ -38,7 +38,7 @@ export default function Library() {
         </div>
         {!shown.length && (search || course) && <Empty title={search ? `Nothing matches “${search}”` : 'Nothing here yet'} action={search ? <Button variant="line" onClick={() => setSearch('')}>Clear search</Button> : <ButtonLink to={`/materials/add${course && course !== 'none' ? `?course=${course}` : ''}`}>Add material</ButtonLink>} />}
         <div className="space-y-10">
-          {groups.filter((g) => shown.length || !course).map((g) => (
+          {groups.filter(() => shown.length || !course).map((g) => (
             <section key={g.course?.id ?? 'none'} aria-label={g.course?.name ?? 'No course'}>
               <div className="mb-3 flex min-h-11 items-center gap-3">{g.course && <span aria-hidden className={cx('h-7 w-5 rounded-[6px]', BLOCK[g.course.color])} />}<h2 className="t-h2">{g.course?.name ?? (courses.length ? 'No course' : 'All materials')}</h2>
                 {g.course && <Menu label={`Options for ${g.course.name}`} align="left" items={[{ label: 'Rename', icon: Edit, run: () => setRenaming(g.course) }, { label: 'Delete course', icon: Trash, danger: true, run: () => setDropping(g.course) }]} />}</div>

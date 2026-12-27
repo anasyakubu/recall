@@ -17,7 +17,7 @@ const SLOTS = [{ label: 'Today', max: 0, gap: 0 }, { label: 'Tomorrow', max: 1, 
 /** The one celebration in the app: the cards you just reviewed fly out and land on the days they come back. */
 export function Summary({ rated, settled, settings, left, waiting, onUndo, onMore }: { rated: Rated[]; settled: Promise<unknown>; settings: Settings; left: number; waiting: number | null; onUndo: () => void; onMore: () => void }) {
   useTitle('Session complete');
-  const online = useOnline(), [stats, setStats] = useState<TodayStats | null>(null), at = useMemo(now, [rated]); // eslint-disable-line react-hooks/exhaustive-deps -- a new result is a new moment
+  const online = useOnline(), [stats, setStats] = useState<TodayStats | null>(null), at = useMemo(now, [rated]);  
   useEffect(() => { let live = true; void settled.then(() => db().log.toArray()).then((logs) => { if (live) setStats(todayStats(annotateLogs(logs, settings), settings, now())); }); return () => { live = false; }; }, [settled, settings, rated]);
   // A card seen several times counts once, at the place it ended up.
   const last = useMemo(() => [...new Map(rated.map((r) => [`${r.card.id}:${r.item.unit.ord}`, r])).values()], [rated]);

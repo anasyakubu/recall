@@ -1,4 +1,5 @@
 import { type Material } from '@recall/shared';
+import type { Model } from 'mongoose';
 import { ArtifactModel, CardModel, DraftModel, JobModel, JobSectionModel, MaterialModel, PassageModel, QuizModel } from './models.js';
 import { findMaterial } from './jobs-api.js';
 import type { Services } from './services.js';
@@ -20,7 +21,8 @@ export async function deleteMaterial(s: Services, userId: string, id: string, ge
   await Promise.all([PassageModel.deleteMany({ userId, materialId: id }), JobSectionModel.deleteMany({ userId, jobId: { $in: jobs.map((j) => j._id) } })]);
   const now = Date.now();
   await mutate(userId, async (tx) => {
-    const bury = async (model: { find: Function; bulkWrite: Function }, filter: object) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- four models with different documents
+    const bury = async (model: Model<any>, filter: object) => {
       const docs = await model.find({ userId, deletedAt: null, ...filter }, { _id: 1 }).lean() as { _id: string }[];
       const ops = [];
       for (const d of docs) ops.push({ updateOne: { filter: { _id: d._id, userId }, update: { $set: { deletedAt: now, 'clock.deletedAt': now, seq: await tx.seq() } } } });

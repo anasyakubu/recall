@@ -3,6 +3,7 @@ import { RateLimitModel } from '@recall/core';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { z } from 'zod';
 
+// eslint-disable-next-line @typescript-eslint/no-namespace -- the only way to extend Express's own request type
 declare global { namespace Express { interface Request { id: string; userId: string } } }
 
 export function parse<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {

@@ -42,7 +42,7 @@ test('undo takes back a rating, and editing, suspending and deleting work', asyn
   await page.goto(`/decks/${deck}`);
   await page.getByRole('link', { name: /hablar/ }).click();
   await page.getByRole('textbox', { name: 'Back' }).fill('to talk'); await page.getByRole('button', { name: 'Save card' }).click();
-  await page.goto(`/decks/${deck}`); await expect(page.getByText('to talk')).toBeVisible();
+  await page.waitForURL(`**/decks/${deck}`); await expect(page.getByText('to talk')).toBeVisible();
   await page.getByRole('button', { name: 'Deck options' }).click(); await page.getByRole('menuitem', { name: 'Delete deck' }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Delete/ }).click();
   await expect(page).toHaveURL(/\/decks$/); await page.getByRole('button', { name: 'Undo' }).click();

@@ -9,7 +9,7 @@ import { isRunning, KIND, queries, startJob, useJobs } from '../../data/jobs';
 import { usePassages } from '../../data/passages';
 import { plain, remove } from '../../data/store';
 import { syncNow, useSync } from '../../data/sync';
-import { isReading, rereading } from '../../data/uploads';
+import { rereading } from '../../data/uploads';
 import { api, isOffline, messageOf } from '../../lib/api';
 import { cx } from '../../lib/cx';
 import { Down, Edit, Open, Trash } from '../../ui/icons';

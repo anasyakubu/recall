@@ -27,6 +27,6 @@ export class LocalMailer implements Mailer {
   async send(m: Mail) {
     await mkdir(this.dir, { recursive: true });
     await writeFile(join(this.dir, `${Date.now()}-${process.pid}-${String(this.n++).padStart(4, '0')}.json`), JSON.stringify(m, null, 2));
-    if (this.print) console.log(`\n--- Email to ${m.to}: ${m.subject}\n${m.text}\n---\n`);
+    if (this.print) process.stdout.write(`\n--- Email to ${m.to}: ${m.subject}\n${m.text}\n---\n\n`);
   }
 }

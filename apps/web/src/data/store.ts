@@ -23,9 +23,9 @@ async function queue(op: SyncOp, key: string) {
 }
 
 /** The only way local content changes: into IndexedDB first, then into the outbox, in one transaction. */
-export async function change(changes: Change[]): Promise<void> {
+export async function change(changes: Change[], at = now()): Promise<void> {
   if (!changes.length) return;
-  const d = db(), at = now();
+  const d = db();
   await d.transaction('rw', [d.outbox, d.log, ...[...new Set(changes.map((c) => c.entity))].map((e) => d[e]), d.card], async () => {
     for (const { entity, id, patch } of changes) {
       const table = d.table<Doc, string>(entity);
@@ -49,7 +49,7 @@ export const save = (entity: EntityName, id: string, patch: Record<string, unkno
 export const saveSettings = (patch: Partial<Omit<SettingsDoc, 'id' | 'clock' | 'seq'>>) => save('settings', db().userId, patch);
 
 export async function create(entity: 'course' | 'deck' | 'card' | 'attempt', patch: Record<string, unknown>, id = newId()): Promise<string> { await save(entity, id, entity === 'attempt' ? patch : { createdAt: now(), ...patch }); return id; }
-export const remove = (entity: EntityName, ids: string[]) => { const deletedAt = now(); return change(ids.map((id) => ({ entity, id, patch: { deletedAt } }))); };
+export const remove = (entity: EntityName, ids: string[]) => { const deletedAt = now(); return change(ids.map((id) => ({ entity, id, patch: { deletedAt } })), deletedAt); };
 export const restore = (entity: EntityName, ids: string[]) => change(ids.map((id) => ({ entity, id, patch: { deletedAt: null } })));
 
 /**

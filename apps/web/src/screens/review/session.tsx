@@ -1,4 +1,4 @@
-import { formatInterval, nextInQueue, plural, previewRatings, RATINGS, type Card, type Queue, type QueueItem, type RatingLog, type RatingValue, type Unit } from '@recall/shared';
+import { formatInterval, nextInQueue, previewRatings, RATINGS, type Card, type Queue, type QueueItem, type RatingLog, type RatingValue, type Unit } from '@recall/shared';
 import { AnimatePresence, LazyMotion, useMotionValue, useTransform, type PanInfo } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -87,7 +87,8 @@ function Desk({ study, deckId, again }: { study: Study; deckId: string | undefin
     else return;
     e.preventDefault();
   };
-  useEffect(() => { const h = (e: KeyboardEvent) => keys.current(e); addEventListener('keydown', h); return () => removeEventListener('keydown', h); }, []);
+  // Before the first paint, so that no early key press is lost.
+  useLayoutEffect(() => { const h = (e: KeyboardEvent) => keys.current(e); addEventListener('keydown', h); return () => removeEventListener('keydown', h); }, []);
 
   const live = <p aria-live="assertive" className="sr-only" data-testid="announce">{say}</p>;
   if (!card || !item || !f || !preview || ended) {
