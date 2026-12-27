@@ -96,12 +96,9 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource-variable/gabarito':
-        specifier: ^6.0.0
-        version: 6.0.0
-      '@fontsource-variable/instrument-sans':
-        specifier: ^6.0.0
-        version: 6.0.0
+      '@fontsource-variable/schibsted-grotesk':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1194,11 +1191,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/gabarito@6.0.0':
-    resolution: {integrity: sha512-IN/BAAkPkBMyVUvlE+abc/rVHFctQQgOViJtjvDubX369nPmrybDFkXvW9r64W+aVgm+E8Xwr6l3HLo9U6+auA==}
-
-  '@fontsource-variable/instrument-sans@6.0.0':
-    resolution: {integrity: sha512-UJWJYFz3JCywONO20dGkJZKIUUgQqQ0RmjMrI57pbz+YbujPUWU1bwyvLo+/mNy/e0Hi6H7qJwVdtkD0zrQn2A==}
+  '@fontsource-variable/schibsted-grotesk@6.0.1':
+    resolution: {integrity: sha512-zFRV+tYg8CNX9I22UvAG/RGOj+oeobfH2DeyVcyoDWvsiXXjpPx/hs0glx5LDWc3kAB99RvncrB5gG2yJfv+pw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -6008,9 +6002,7 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.2
 
-  '@fontsource-variable/gabarito@6.0.0': {}
-
-  '@fontsource-variable/instrument-sans@6.0.0': {}
+  '@fontsource-variable/schibsted-grotesk@6.0.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -40,7 +40,7 @@ export function Strip({ gaps, className, bar = 'bg-ink', lit }: { gaps: number[]
 }
 export const LOGO_GAPS = [0, 0.08, 0.2, 0.42];
 export function Logo({ className }: { className?: string }) {
-  return <span className={cx('inline-flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight', className)}><Strip gaps={LOGO_GAPS} className="h-[0.72em]" bar="bg-current" />Recall</span>;
+  return <span className={cx('inline-flex items-center gap-2.5 font-display text-2xl font-bold tracking-[-0.045em]', className)}><Strip gaps={LOGO_GAPS} className="h-[0.72em]" bar="bg-current" />Recall</span>;
 }
 /** Progress as separate blocks, never a smooth bar. */
 export function Segments({ value, max, label, className, on = 'bg-ink', off = 'bg-line', cap = 24 }: { value: number; max: number; label: string; className?: string; on?: string; off?: string; cap?: number }) {
