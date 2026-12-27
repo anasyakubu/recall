@@ -42,3 +42,29 @@ Choices made where the brief left room, with the reason.
 ## Local development
 - `scripts/dev-db.mjs` starts MongoDB without installing it. Set `MONGODB_URI` to use your own.
 - The local text recognizer returns stored text for the sample files. For other scans it returns a notice that says so.
+
+## Added while building
+- **Confirmation links** carry a hash of the password chosen at that sign-up. If two people sign up with one address, only the password that belongs to the opened link counts.
+- **Large scans ask first.** If recognizing a file would use most of the day's pages, the job waits for a yes.
+- **Deleting a material** keeps cards you accepted. Their source link then says that the material is gone.
+- **Abandoned jobs** are picked up by a sweep that runs with the reminder dispatcher.
+- **Queue visibility timeout** is 16 minutes, not six times the Lambda timeout. A lease on the job stops double work, so retries can be quick.
+- **API entry file** is `src/index.ts`. Vercel picks its entry by name, and `app.ts` or `server.ts` would be found first.
+- **Helmet** is used as separate middlewares, because Vercel's type check cannot call its default export.
+- **The `/api` address in `apps/web/vercel.json` is fixed text**, because rewrites cannot read environment variables.
+- **`packages/shared` is not bundled**, so the web app ships only what it uses. Zod stays out of the browser.
+
+## Offline and data on the device
+- A rating is noted in `localStorage` before anything else, then stored in IndexedDB. A test that closed the app right after 20 quick ratings lost two of them without this.
+- Edits waiting to be sent are combined per item, and each batch has an ID, so a lost answer from the server cannot apply it twice.
+- The device keeps checking until it has seen every upload and job finish.
+- Text of a material is kept on the device after it was opened once.
+- Signing out deletes everything on the device. If something was not sent yet, the app says so first.
+- The quiz clock stops while the app is hidden.
+
+## Interface
+- Pictures from other websites are not loaded in Markdown. They would tell that website who studies what.
+- Swiping uses a small handler of our own. The drag part of Motion added 19 KB to a page with a budget.
+- Card formatting and formulas load only when a card needs them.
+- A swipe rates Good (right) or Again (left), and only after the answer was seen.
+- During reviews and quizzes, messages appear at the top so they never cover the buttons.
