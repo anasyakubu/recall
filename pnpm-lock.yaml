@@ -240,6 +240,9 @@ importers:
       aws-cdk:
         specifier: ^2.1152.0
         version: 2.1152.0
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
 
   packages/core:
     dependencies:

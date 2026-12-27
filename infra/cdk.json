@@ -1,0 +1,16 @@
+{
+  "app": "tsx bin/recall.ts",
+  "context": {
+    "webOrigin": "https://recall.example.com",
+    "mailDomain": "example.com",
+    "mailFrom": "Recall <hello@example.com>",
+    "alarmEmail": "",
+    "vercelTeam": "your-team-slug",
+    "vercelProject": "recall-api",
+    "existingVercelProviderArn": "",
+    "aiProvider": "openai",
+    "aiFallbackProvider": "",
+    "vapidPublicKey": "",
+    "vapidSubject": "mailto:hello@example.com"
+  }
+}
