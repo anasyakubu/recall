@@ -6,7 +6,7 @@ Twenty references live in `design-references/` (`01.jpg` to `20.jpg`). They arri
 
 | # | Reference | What to learn from it |
 |---|---|---|
-| 01 | E-learn | One flat, loud yellow field carries the hero. Scalloped mask turns a photo into a shape. Tight, heavy geometric headline. Small facts float at the edges with lots of air. |
+| 01 | E-learn | One flat, loud yellow field carries the hero (used for Today and the summary, no longer for the landing page). Scalloped mask turns a photo into a shape. Tight, heavy geometric headline. Small facts float at the edges with lots of air. |
 | 02 | BrainStack | Pill filters in lime. A connector line ties panels to the phone, so the picture explains the product. |
 | 03 | Travelwise | Icon set *inside* the headline. Inky pill buttons. A flat ribbon that runs behind objects and links them. Full-bleed plum and coral feature block. |
 | 04 | Courses | Quiet management screen: top navigation, one filter row, active card raised above its neighbours. |
@@ -130,7 +130,7 @@ Phosphor, regular weight for actions and fill weight for the active tab. No emoj
 
 | Screen | Draws on |
 |---|---|
-| Landing | 01 flat yellow field and huge headline; 03 object linked to its explanation; 17 one dark section |
+| Landing | Light page, large centred black headline, and a fan of six bold subject cards rising from the bottom edge. Colour comes from the cards, never from a yellow field; 03 object linked to its explanation; 17 one dark section |
 | Sign up, sign in, verify, reset | 11 heavy headline beside a plain form; 07 solid color column |
 | Onboarding | 10 numbered steps with the current one open |
 | Today | 01 yellow field with one action; 09 segments; 08 unequal tiles |
