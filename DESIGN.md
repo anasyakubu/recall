@@ -90,15 +90,15 @@ Every rating and state also has a word next to it. Color never carries meaning a
 
 | Role | Family | Size / line | Weight |
 |---|---|---|---|
-| Display | Gabarito | clamp(2.75rem, 7vw, 6rem) / 0.95 | 800 |
-| H1 | Gabarito | clamp(1.875rem, 4vw, 2.75rem) / 1.05 | 700 |
-| H2 | Gabarito | 1.5rem / 1.15 | 700 |
-| H3 | Gabarito | 1.125rem / 1.25 | 600 |
-| Body | Instrument Sans | 1rem / 1.55 | 400 |
-| Small | Instrument Sans | 0.875rem / 1.45 | 400–600 |
-| Figures | Gabarito, tabular | as needed | 700 |
+| Display | Schibsted Grotesk | clamp(2.6rem, 6.6vw, 5.75rem) / 0.97, tracking -0.04em | 650 |
+| H1 | Schibsted Grotesk | clamp(1.75rem, 3.8vw, 2.6rem) / 1.08, tracking -0.03em | 650 |
+| H2 | Schibsted Grotesk | 1.4rem / 1.2, tracking -0.025em | 650 |
+| H3 | Schibsted Grotesk | 1.0625rem / 1.3 | 600 |
+| Body | Schibsted Grotesk | 1rem / 1.55 | 400 |
+| Small | Schibsted Grotesk | 0.875rem / 1.45 | 400–600 |
+| Figures | Schibsted Grotesk, tabular | as needed | 650 |
 
-Gabarito has the round, compact weight of 01, 13 and 16. Instrument Sans is narrower and calmer, so long source text stays readable. Both are self-hosted. Sentence case everywhere, no letterspaced capitals.
+One family for everything. Headlines are large, tight and semi-bold, not heavy; text is the same face at normal spacing. It keeps I, l and 1 apart, which matters on a flashcard. It is self-hosted. Sentence case everywhere, no letterspaced capitals.
 
 ### Space, shape, depth
 

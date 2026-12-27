@@ -51,8 +51,8 @@ function Hero() {
         <header className="relative z-2 mx-auto flex w-full max-w-[84rem] items-center justify-between px-5 py-4 md:px-10 md:py-6"><Logo /><ButtonLink to="/sign-in" variant="line" size="sm" className="!h-10 md:!h-11 md:!px-5">Sign in</ButtonLink></header>
         <div className="relative z-1 mx-auto w-full max-w-[84rem] px-5 text-center md:px-10">
           <div ref={words} inert={step >= 0} className={cx('transition duration-300 ease-out', step >= 0 && '-translate-y-6 opacity-0')}>
-            <h1 className="mx-auto mt-[2dvh] max-w-[13ch] font-display text-[clamp(2.6rem,12.2vw,4.5rem)] leading-[0.9] font-extrabold tracking-[-0.035em] md:mt-[3dvh] md:text-[clamp(4rem,min(9vw,13dvh),8.5rem)]">Remember what you study</h1>
-            <p className="mx-auto mt-5 max-w-[46ch] text-lg text-balance text-ink-2 md:text-xl">Recall turns your lectures, chapters and notes into flashcards, and shows each one right before you would forget it.</p>
+            <h1 className="mx-auto mt-[2dvh] max-w-[13ch] font-display text-[clamp(2.4rem,11.4vw,4.25rem)] leading-[0.96] font-[650] tracking-[-0.045em] [word-spacing:0.05em] md:mt-[3dvh] md:text-[clamp(4rem,min(8.4vw,12.4dvh),8rem)]">Remember what you study</h1>
+            <p className="mx-auto mt-5 max-w-[56ch] text-lg text-balance text-ink-2 md:text-xl">Recall turns your lectures, chapters and notes into flashcards, and shows each one right before you would forget it.</p>
             <ButtonLink to="/sign-up" size="lg" iconEnd={Next} className="mt-6">Start free</ButtonLink>
           </div>
           {!still && <div aria-live="off" className="absolute inset-x-5 top-[3dvh] md:inset-x-10">{STEPS.map((s, i) => <div key={s.title} aria-hidden={step !== i} className={cx('absolute inset-x-0 transition duration-300 ease-out', step === i ? '' : i < step ? '-translate-y-6 opacity-0' : 'translate-y-6 opacity-0')}><p className="t-display !text-[clamp(2.25rem,5.5vw,4.75rem)]">{s.title}</p><p className="mx-auto mt-4 max-w-[38ch] text-lg text-balance text-ink-2 md:text-xl">{s.text}</p></div>)}</div>}
@@ -67,7 +67,7 @@ function Fan() {
   return (
     <div aria-hidden className="mt-10 flex justify-center px-4 pb-[8%] md:mt-14">{COVERS.toReversed().map((v, i) => { const k = i - (COVERS.length - 1) / 2; return (
       <svg key={v.name} viewBox="0 0 108 144" className={cx('w-[30%] max-w-64 shrink-0 rounded-[11%/8.250%] shadow-lift', i > 0 && '-ml-[15%] md:-ml-[4.500%]')} style={{ transform: `translateY(${k * k * 4.5}%) rotate(${k * 8}deg)`, background: v.color, color: v.ink }}>
-        <g fill="currentColor" className="font-display"><text x="10" y="22" fontSize="15" fontWeight="700">{v.name}</text>{v.glyph && <text x="54" y="124" fontSize="118" fontWeight="800" textAnchor="middle">{v.glyph}</text>}{v.fills.map((d) => <path key={d} d={d} />)}</g>
+        <g fill="currentColor" className="font-display"><text x="10" y="22" fontSize="14" fontWeight="650">{v.name}</text>{v.glyph && <text x="54" y="124" fontSize="112" fontWeight="700" textAnchor="middle">{v.glyph}</text>}{v.fills.map((d) => <path key={d} d={d} />)}</g>
         <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">{v.lines.map((d) => <path key={d} d={d} />)}</g>
       </svg>); })}</div>
   );
@@ -117,5 +117,5 @@ function Anywhere() {
   );
 }
 function Close() {
-  return <section className="mx-auto flex max-w-[84rem] flex-col items-start gap-8 px-5 py-20 md:flex-row md:items-end md:justify-between md:px-10 md:py-32"><div><h2 className="t-display max-w-[14ch] !text-[clamp(2.5rem,7vw,5.5rem)]">Start with tonight’s reading</h2><p className="mt-5 max-w-[46ch] text-lg text-ink-2">One file is enough. You will have cards to review in a few minutes.</p></div><ButtonLink to="/sign-up" size="lg" iconEnd={Next}>Create your account</ButtonLink></section>;
+  return <section className="mx-auto flex max-w-[84rem] flex-col items-start gap-8 px-5 py-20 md:flex-row md:items-end md:justify-between md:px-10 md:py-32"><div><h2 className="t-display max-w-[14ch] !text-[clamp(2.5rem,7vw,5.5rem)]">Start with tonight’s reading</h2><p className="mt-5 max-w-[56ch] text-lg text-ink-2">One file is enough. You will have cards to review in a few minutes.</p></div><ButtonLink to="/sign-up" size="lg" iconEnd={Next}>Create your account</ButtonLink></section>;
 }

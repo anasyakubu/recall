@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { COVERS, type Cover } from './covers';
 import { MOMENTS } from './moments';
 
-const W = 1.08, H = 1.44, D = 0.06, INK = '#14121f', TEX = 5, FAMILY = '"Gabarito Variable", sans-serif';
+const W = 1.08, H = 1.44, D = 0.06, INK = '#14121f', TEX = 5, FAMILY = '"Schibsted Grotesk Variable", sans-serif';
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), mix = MathUtils.lerp;
 
 function paint(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
@@ -16,11 +16,11 @@ function paint(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void
 function lines(c: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, step: number) {
   let row = ''; for (const word of text.split(' ')) { const next = row ? `${row} ${word}` : word; if (row && c.measureText(next).width > max) { c.fillText(row, x, y); y += step; row = word; } else row = next; } c.fillText(row, x, y);
 }
-const face = (color: string, ink: string, text: string, size: number, moment = '', frame = color) => paint(384, 512, (c) => { c.fillStyle = frame; c.fillRect(0, 0, 384, 512); c.fillStyle = color; c.beginPath(); c.roundRect(12, 12, 360, 488, 28); c.fill(); c.fillStyle = ink; if (moment) { c.font = `600 48px ${FAMILY}`; c.fillText(moment, 34, 66); c.translate(0, 62); } c.font = `700 ${size}px ${FAMILY}`; lines(c, text, 34, 34 + size, 322, size * 1.12); });
+const face = (color: string, ink: string, text: string, size: number, moment = '', frame = color) => paint(384, 512, (c) => { c.fillStyle = frame; c.fillRect(0, 0, 384, 512); c.fillStyle = color; c.beginPath(); c.roundRect(12, 12, 360, 488, 28); c.fill(); c.fillStyle = ink; if (moment) { c.font = `600 48px ${FAMILY}`; c.fillText(moment, 34, 66); c.translate(0, 62); } c.font = `650 ${size}px ${FAMILY}`; lines(c, text, 34, 34 + size, 322, size * 1.12); });
 const cover = (v: Cover) => paint(108 * TEX, 144 * TEX, (c) => {
   c.scale(TEX, TEX); c.fillStyle = v.color; c.fillRect(0, 0, 108, 144); c.fillStyle = c.strokeStyle = v.ink; c.lineWidth = 2.6; c.lineCap = c.lineJoin = 'round';
-  c.font = `700 15px ${FAMILY}`; c.fillText(v.name, 10, 22);
-  if (v.glyph) { c.font = `800 118px ${FAMILY}`; c.textAlign = 'center'; c.fillText(v.glyph, 54, 124); }
+  c.font = `650 14px ${FAMILY}`; c.fillText(v.name, 10, 22);
+  if (v.glyph) { c.font = `700 112px ${FAMILY}`; c.textAlign = 'center'; c.fillText(v.glyph, 54, 124); }
   for (const d of v.lines) c.stroke(new Path2D(d)); for (const d of v.fills) c.fill(new Path2D(d));
 });
 
@@ -38,7 +38,7 @@ function useAssets(tall: boolean) {
     return {
       box, soft,
       // On a phone the cards stand in front of each other, so the moment is printed on the card and not on the floor.
-      sets: COVERS.map((v, i) => { const moment = tall ? MOMENTS[i]!.label : undefined, edge = new MeshLambertMaterial({ color: v.color }), first = cover(v), answer = face(v.color, v.ink, 'Osmosis', 78, moment); return { first, answer, front: plain(first), edge, back: plain(face('#ffffff', INK, 'What moves water across a membrane?', 54, moment, v.color)) }; }).map((x) => ({ ...x, all: [x.front, x.back, x.edge] })),
+      sets: COVERS.map((v, i) => { const moment = tall ? MOMENTS[i]!.label : undefined, edge = new MeshLambertMaterial({ color: v.color }), first = cover(v), answer = face(v.color, v.ink, 'Osmosis', 72, moment); return { first, answer, front: plain(first), edge, back: plain(face('#ffffff', INK, 'What moves water across a membrane?', 48, moment, v.color)) }; }).map((x) => ({ ...x, all: [x.front, x.back, x.edge] })),
       labels: MOMENTS.map((m) => new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: paint(384, 96, (c) => { c.fillStyle = ink; c.font = `700 62px ${FAMILY}`; c.textAlign = 'center'; c.fillText(m.label, 192, 68); }) })),
     };
   }, [tall]);
@@ -106,7 +106,7 @@ function Scene({ progress, top, onReady }: { progress: RefObject<number>; top: R
 
 export default function Hero3d({ progress, top, area, onReady, onFail }: { progress: RefObject<number>; top: RefObject<number>; area: RefObject<HTMLElement>; onReady: () => void; onFail: () => void }) {
   const [fonts, setFonts] = useState(false), [visible, setVisible] = useState(true);
-  useEffect(() => { let live = true; void document.fonts.load('700 54px "Gabarito Variable"').catch(() => undefined).then(() => { if (live) setFonts(true); }); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; void document.fonts.load('700 54px "Schibsted Grotesk Variable"').catch(() => undefined).then(() => { if (live) setFonts(true); }); return () => { live = false; }; }, []);
   useEffect(() => { const o = new IntersectionObserver(([e]) => setVisible(e!.isIntersecting)); o.observe(area.current); return () => o.disconnect(); }, [area]);
   if (!fonts) return null;
   return (
