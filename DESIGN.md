@@ -1,6 +1,6 @@
 # Recall design system
 
-Twenty references live in `design-references/` (`01.jpg` to `20.jpg`). They arrived attached to the brief and were saved into that folder unchanged.
+Twenty reference images (`01.jpg` to `20.jpg`) came with the brief. They are the work of other designers, so they are not in this public repository.
 
 ## 1. What each reference does well
 
