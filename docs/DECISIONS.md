@@ -16,7 +16,7 @@ Choices made where the brief left room, with the reason.
 ## Sync
 - IDs are UUIDs made on the client. Every synced document has a per-user `seq`, and clients pull everything after their cursor.
 - Writes to one user's data take a short lease in MongoDB. The cursor only moves once a batch is complete, so a reader can never skip a change.
-- Edits carry a timestamp per field. The later one wins; ties are broken by comparing values, so all devices agree. Client clocks are corrected with the server time and cannot run ahead.
+- Edits carry a timestamp per field. The later one wins; ties are broken by comparing values, so all devices agree. Client clocks are corrected with the server time learned on each sync.
 - Undo is itself a review log that points at the one it cancels. Logs stay immutable and devices still converge.
 - Each log stores the desired retention used at the time, and fuzz is off. Replay gives the same result everywhere, even after settings change.
 - Two-sided cards and cloze cards have one schedule per side or gap, stored as `units` on the card.
