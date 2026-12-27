@@ -74,3 +74,22 @@ test('a session works with the keyboard alone, and a failed job can be tried aga
   await page.goto('/today'); await expect(page.getByText('The AI service did not answer.')).toBeVisible(); await page.getByRole('button', { name: 'Try again' }).click();
   await expect.poll(() => retried).toContain(job.id);
 });
+
+test('a finger can swipe a card right for Good, left for Again, or let it go', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
+  await signUp(page); await onboard(page); await addCards(page, await newDeck(page, 'Swipes'), [['First **bold**', 'Answer one'], ['Second', 'Answer two']]);
+  await page.goto('/review'); const live = page.locator('[data-testid=slab]:not([inert])');
+  await expect(live.locator('strong')).toHaveText('bold');
+  const swipe = async (dx: number, dy = 0) => {
+    const at = { x: 195, y: 350 }; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x + (dx * i) / 10, y: at.y + (dy * i) / 10 }] }); await page.waitForTimeout(16); }
+    if (Math.abs(dx) > 60) expect(await live.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41)).not.toBe(0);
+    await page.waitForTimeout(120); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await page.getByRole('button', { name: 'Show answer' }).tap(); await expect(page.locator('[data-rating]').first()).toBeVisible();
+  await swipe(60); await page.waitForTimeout(600); await expect(live).toContainText('First'); expect(await live.evaluate((e) => Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41))).toBeLessThan(1);
+  await swipe(170); await expect(page.getByTestId('announce')).toContainText('Good.'); await expect(live).toContainText('Second');
+  await page.getByRole('button', { name: 'Show answer' }).tap(); await expect(page.locator('[data-rating]').first()).toBeVisible();
+  await swipe(-170); await expect(page.getByTestId('announce')).toContainText('Again.');
+  await ctx.close();
+});

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { findQuote } from '../src/data/passages';
 import { plain } from '../src/data/store';
 import { parsePages } from '../src/screens/generate';
-import { toHtml } from '../src/ui/markdown';
+import { toHtml } from '../src/ui/rich-text';
 
 describe('Markdown from cards and files', () => {
   it.each(['<img src=x onerror=alert(1)>', '<script>alert(1)</script>', '[x](javascript:alert(1))', '<a href="javascript:alert(1)">x</a>', '<svg onload=alert(1)>', '<iframe src="https://example.com"></iframe>', '<span style="position:fixed">x</span>', '$<img src=x onerror=alert(1)>$', '![x](https://example.com/track.png)', '<form action="https://example.com"><input></form>'])('%s cannot run or load anything', (s) => {

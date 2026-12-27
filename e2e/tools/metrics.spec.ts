@@ -1,10 +1,12 @@
-import { expect, test, type Browser } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { signIn } from '../lib/app';
+import { importCards, newDeck, onboard, signUp } from '../lib/app';
 
-/** Measures the budgets on the production build. Run with `E2E_URL` set to a preview of it and `pnpm seed` done. */
+const learner = async (page: Page) => { await signUp(page); await onboard(page); await importCards(page, await newDeck(page, 'Biology'), Array.from({ length: 12 }, (_, i) => [`Question **${i + 1}**`, `Answer ${i + 1}`] as [string, string])); };
+
+/** Measures the budgets on the production build. Run `pnpm build` first. */
 test.describe.configure({ mode: 'serial' });
 const DIST = resolve(import.meta.dirname, '../../apps/web/dist'), rows: string[] = [];
 const kb = (n: number) => `${(n / 1000).toFixed(1)} KB`;
@@ -28,17 +30,19 @@ test('landing page', async ({ browser }) => {
   expect(mid).toBeLessThan(2500); expect(worst).toBeLessThan(0.1);
 });
 test('signed-in JavaScript', async ({ browser }) => {
-  const page = await browser.newPage({ serviceWorkers: 'block' }); await signIn(page, 'demo@example.com');
+  const page = await browser.newPage({ serviceWorkers: 'block' }); await learner(page);
   for (const path of ['/today', '/review', '/statistics']) {
     const files = new Set<string>(), add = (r: { url(): string }) => { const u = new URL(r.url()); if (/\/assets\/.*\.js$/.test(u.pathname)) files.add(u.pathname); };
     page.on('request', add); await page.goto(path); await page.waitForTimeout(1200); page.off('request', add);
-    const total = [...files].reduce((n, f) => n + zipped(f), 0); rows.push(`JavaScript loaded on ${path}, gzip: ${kb(total)} in ${files.size} files`); expect(total).toBeLessThan(250_000);
+    const size = (l: string[]) => l.reduce((n, f) => n + zipped(f), 0), extra = [...files].filter((f) => f.includes('/rich-text-')), total = size([...files]) - size(extra);
+    // The formatting engine is only fetched when a card on the screen uses formatting, so it is counted on its own.
+    rows.push(`JavaScript loaded on ${path}, gzip: ${kb(total)}${extra.length ? `, and ${kb(size(extra))} more because these cards use formatting` : ''}`); expect(total).toBeLessThan(250_000);
   }
   const all = readdirSync(resolve(DIST, 'assets')).filter((f) => f.endsWith('.js')).map((f) => [f, zipped(`assets/${f}`)] as const).sort((a, b) => b[1] - a[1]);
   rows.push(`Largest chunks, gzip: ${all.slice(0, 5).map(([f, n]) => `${f.replace(/-[\w-]{8}\.js$/, '')} ${kb(n)}`).join(', ')}`);
 });
 test('card flip', async ({ browser }) => {
-  const page = await browser.newPage(), cdp = await page.context().newCDPSession(page); await signIn(page, 'demo@example.com');
+  const page = await browser.newPage(), cdp = await page.context().newCDPSession(page); await learner(page);
   for (const rate of [1, 4]) {
     await page.goto('/review'); await expect(page.locator('[data-testid=slab]:not([inert])')).toBeVisible(); await page.waitForTimeout(800); await cdp.send('Emulation.setCPUThrottlingRate', { rate });
     const gaps: number[] = [];

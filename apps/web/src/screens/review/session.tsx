@@ -1,7 +1,7 @@
 import { formatInterval, nextInQueue, previewRatings, RATINGS, type Card, type Queue, type QueueItem, type RatingLog, type RatingValue, type Unit } from '@recall/shared';
-import { AnimatePresence, LazyMotion, useMotionValue, useTransform, type PanInfo } from 'motion/react';
+import { AnimatePresence, useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import * as m from 'motion/react-m';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useTitle } from '../../app/root';
 import { now } from '../../data/clock';
@@ -12,6 +12,7 @@ import { BLOCK, cx } from '../../lib/cx';
 import { reducedMotion } from '../../lib/theme';
 import { Close, Edit, Pause, Undo } from '../../ui/icons';
 import { Button, ButtonLink, Empty, IconButton, Loading, Menu, Segments } from '../../ui/kit';
+import { isFormatted, loadRich } from '../../ui/markdown';
 import { Face, faces } from '../../ui/card-face';
 import { SourceButton } from '../../ui/source';
 import { toast } from '../../ui/toast';
@@ -19,14 +20,13 @@ import { Summary } from './summary';
 
 export const TONE: Record<RatingValue, string> = { 1: 'bg-coral', 2: 'bg-sand', 3: 'bg-sage', 4: 'bg-sky' };
 const SWIPE = 96;
-const withDrag = () => import('../../lib/motion-drag').then((x) => x.default);
 export interface Rated { item: QueueItem; card: Card; before: Unit; log: RatingLog; after: Unit }
 
 export default function Session() {
   useTitle('Review');
   const [params] = useSearchParams(), deckId = params.get('deck') ?? undefined, ready = useSync((s) => s.ready), [study, setStudy] = useState<Study | null>(null), [round, setRound] = useState(0);
   // Read once. From here on the session lives in memory, so that a rating never waits for the disk.
-  useEffect(() => { let live = true; void loadStudy(now()).then((s) => { if (live) setStudy(s); }); return () => { live = false; }; }, [ready, round]);
+  useEffect(() => { let live = true; void loadStudy(now()).then(async (s) => { if (s && s.cards.some((c) => isFormatted(c.front) || isFormatted(c.back))) await loadRich(); return s; }).then((s) => { if (live) setStudy(s); }); return () => { live = false; }; }, [ready, round]);
   if (!study) return <Loading label="Getting your cards" />;
   return <Desk key={round} study={study} deckId={deckId} again={() => { setStudy(null); setRound(round + 1); }} />;
 }
@@ -109,9 +109,9 @@ function Desk({ study, deckId, again }: { study: Study; deckId: string | undefin
       </header>
       <div className="stage relative my-4 min-h-0 flex-1 md:mx-auto md:my-6 md:w-full md:max-w-3xl">
         <span aria-hidden className={cx('absolute inset-x-6 -bottom-2 h-24 rounded-block opacity-60', deck ? BLOCK[deck.color] : 'bg-sunken')} />
-        <LazyMotion features={withDrag} strict><AnimatePresence initial={false}>
+        <AnimatePresence initial={false}>
           <Slab key={turn} card={card} q={f.q} a={f.a} side={side} seen={seen} color={deck ? BLOCK[deck.color] : 'bg-sunken'} exit={exit} onFlip={flip} onSwipe={(r, way) => rate(r, way)} />
-        </AnimatePresence></LazyMotion>
+        </AnimatePresence>
       </div>
       <div className="mx-auto w-full max-w-3xl">
         <div className="mb-3 flex min-h-7 items-center justify-between gap-3 text-sm text-ink-2"><span className="min-w-0 truncate">{deck?.title}{item.unit.state === 0 && ', new card'}</span>{seen && card.source && <SourceButton source={card.source} className="max-w-52 shrink-0" />}</div>
@@ -126,19 +126,48 @@ function Desk({ study, deckId, again }: { study: Study; deckId: string | undefin
   );
 }
 
+/** Lets a card that was let go swing back. Stops when a finger takes it again. */
+function settle(x: MotionValue<number>) {
+  let speed = 0, last = performance.now(), at = x.get();
+  const step = (t: number) => {
+    if (x.get() !== at) return;
+    const dt = Math.min(0.032, Math.max(0.001, (t - last) / 1000)); last = t;
+    speed += (-420 * at - 34 * speed) * dt; at += speed * dt;
+    if (Math.abs(at) < 0.4 && Math.abs(speed) < 8) { x.set(0); return; }
+    x.set(at); requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 type FaceData = { text: string; image: string | null };
 interface SlabProps { card: Card; q: FaceData; a: FaceData; side: 'front' | 'back'; seen: boolean; color: string; exit: { current: { x: number; y: number } }; onFlip: () => void; onSwipe: (r: RatingValue, way: { x: number; y: number }) => void; ref?: React.Ref<HTMLDivElement> }
 /** One card. The one that leaves is a separate element, so the next card can be used while it is still in the air. */
 function Slab({ q, a, side, seen, color, exit, onFlip, onSwipe }: SlabProps) {
   const x = useMotionValue(0), rotate = useTransform(x, [-300, 300], [-9, 9]), rotateY = useTransform(x, [-300, 300], [-16, 16]), bad = useTransform(x, [-SWIPE, -24], [1, 0]), good = useTransform(x, [24, SWIPE], [0, 1]), dragged = useRef(false);
-  const end = (_: unknown, i: PanInfo) => {
-    const far = Math.abs(i.offset.x) > SWIPE || (Math.abs(i.velocity.x) > 600 && Math.abs(i.offset.x) > 36);
-    setTimeout(() => { dragged.current = false; }, 0);
-    if (seen && far) onSwipe(i.offset.x > 0 ? 3 : 1, { x: Math.sign(i.offset.x) * 460, y: i.offset.y * 0.4 });
-  };
   const still = reducedMotion();
+  const hand = useRef<{ id: number; x: number; y: number; from: number; seenAt: number; last: number; speed: number; held: boolean } | null>(null);
+  const down = (e: ReactPointerEvent) => { if (seen && !still && e.isPrimary && e.button === 0) hand.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: x.get(), seenAt: e.timeStamp, last: e.clientX, speed: 0, held: false }; };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const h = hand.current; if (!h || h.id !== e.pointerId) return;
+    const dx = e.clientX - h.x;
+    if (!h.held) {
+      // A finger that goes up or down scrolls the card, and a mouse that selects text is left alone.
+      if (Math.abs(e.clientY - h.y) > 10 && Math.abs(dx) < Math.abs(e.clientY - h.y)) { hand.current = null; return; }
+      if (Math.abs(dx) < 6) return;
+      h.held = true; dragged.current = true; e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    const dt = e.timeStamp - h.seenAt; if (dt > 0) { h.speed = 0.6 * ((e.clientX - h.last) / dt) * 1000 + 0.4 * h.speed; h.last = e.clientX; h.seenAt = e.timeStamp; }
+    x.set(h.from + dx);
+  };
+  const up = (e: ReactPointerEvent) => {
+    const h = hand.current; hand.current = null; if (!h?.held) return;
+    setTimeout(() => { dragged.current = false; }, 0);
+    const dx = e.clientX - h.x, fast = e.timeStamp - h.seenAt < 80 && Math.abs(h.speed) > 600 && Math.sign(h.speed) === Math.sign(dx);
+    if (e.type === 'pointerup' && (Math.abs(dx) > SWIPE || (fast && Math.abs(dx) > 36))) onSwipe(dx > 0 ? 3 : 1, { x: Math.sign(dx) * 460, y: (e.clientY - h.y) * 0.4 });
+    else settle(x);
+  };
   return (
-    <m.div data-testid="slab" className="absolute inset-0 [transform-style:preserve-3d]" style={{ x, rotate, rotateY }} drag={seen && !still ? 'x' : false} dragSnapToOrigin dragElastic={0.9} dragConstraints={{ left: 0, right: 0 }} dragMomentum={false} onDragStart={() => { dragged.current = true; }} onDragEnd={end}
+    <m.div data-testid="slab" className="absolute inset-0 touch-pan-y [transform-style:preserve-3d]" style={{ x, rotate, rotateY }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       variants={{ away: () => ({ x: exit.current.x, y: exit.current.y, opacity: 0, transition: { duration: 0.26, ease: [0.3, 0, 0.7, 1] } }) }} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit="away" transition={{ duration: 0.18 }}>
       <div className="slab size-full" data-side={side} onClick={(e) => { if (dragged.current || (e.target as HTMLElement).closest('a, button') || getSelection()?.toString()) return; onFlip(); }}>
         <span aria-hidden className={cx('slab-core', color)} />
@@ -151,5 +180,5 @@ function Slab({ q, a, side, seen, color, exit, onFlip, onSwipe }: SlabProps) {
   );
 }
 function CardSide({ name, on, text, image }: FaceData & { name: 'front' | 'back'; on: boolean }) {
-  return <div data-face={name} aria-hidden={!on} inert={!on} className={cx('slab-face absolute inset-0 flex overflow-y-auto overscroll-contain rounded-block border border-line bg-raised p-6 shadow-lift md:p-12', `slab-${name}`)}><Face text={text} image={image} className="m-auto" /></div>;
+  return <div data-face={name} aria-hidden={!on} inert={!on} className={cx('slab-face absolute inset-0 flex touch-pan-y overflow-y-auto overscroll-contain rounded-block border border-line bg-raised p-6 shadow-lift md:p-12', `slab-${name}`)}><Face text={text} image={image} className="m-auto" /></div>;
 }
