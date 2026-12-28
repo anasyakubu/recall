@@ -31,7 +31,7 @@ export function createApp(s: Services, app: Express = express()): Express {
     crossOriginOpenerPolicy(), crossOriginResourcePolicy({ policy: 'same-origin' }), originAgentCluster(), referrerPolicy({ policy: 'no-referrer' }), strictTransportSecurity(),
     xContentTypeOptions(), xDnsPrefetchControl(), xFrameOptions({ action: 'deny' }), xPermittedCrossDomainPolicies(),
   );
-  app.use(async (_req, _res, next) => { await connectDb(s.env.MONGODB_URI); next(); });
+  app.use(async (_req, _res, next) => { await connectDb(s.env.MONGODB_URI, s.env.MONGODB_DB); next(); });
 
   if (s.storage instanceof LocalStorage && !s.env.production) app.use('/api/local-storage', localStorageRoutes(s.storage));
 

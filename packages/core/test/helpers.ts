@@ -16,7 +16,7 @@ export const baseEnv = {
 export async function testServices(extra: Record<string, string> = {}, overrides: Partial<Services> = {}): Promise<Services & { queue: LocalQueue }> {
   const env = loadEnv({ ...baseEnv, MONGODB_URI: `${inject('mongo')}recall-${uuid().slice(0, 8)}`, LOCAL_DIR: await mkdtemp(join(tmpdir(), 'recall-')), ...extra });
   await closeDb();
-  await connectDb(env.MONGODB_URI);
+  await connectDb(env.MONGODB_URI, env.MONGODB_DB);
   await ensureIndexes();
   const s = createServices(env, { log: createLogger('silent'), ...overrides }) as Services & { queue: LocalQueue };
   if ('drain' in s.queue) s.queue.handler = (m) => handleMessage(s, m);

@@ -11,7 +11,7 @@ const core = await import(createRequire(resolve('apps/api/package.json')).resolv
 const systemBinary = [process.env.MONGOMS_SYSTEM_BINARY, '/opt/mm/root/envs/mongo/bin/mongod'].find((p) => p && existsSync(p));
 const mongo = await MongoMemoryServer.create(systemBinary ? { binary: { systemBinary, checkMD5: false } } : {});
 Object.assign(process.env, { NODE_ENV: 'test', LOG_LEVEL: process.env.CHECK_LOG ?? 'silent', MONGODB_URI: `${mongo.getUri()}bundle`, WEB_ORIGIN: 'http://localhost', ACCESS_TOKEN_SECRET: 'x'.repeat(32), LINK_SECRET: 'x'.repeat(32), STORAGE_DRIVER: 'local', MAIL_DRIVER: 'local', QUEUE_DRIVER: 'local', OCR_DRIVER: 'local', PUSH_DRIVER: 'off', AI_PROVIDER: 'mock', LOCAL_DIR: await mkdtemp(join(tmpdir(), 'recall-bundle-')), LOCAL_OCR_DIR: resolve('samples/ocr') });
-const s = core.createServices(core.loadEnv()); await core.connectDb(process.env.MONGODB_URI);
+const s = core.createServices(core.loadEnv()); await core.connectDb(s.env.MONGODB_URI, s.env.MONGODB_DB);
 s.queue.handler = async () => {};
 delete globalThis.__recallDb; // the bundle carries its own database driver, so it needs its own connection
 const { handler } = await import(resolve('apps/workers/dist/jobs.mjs'));

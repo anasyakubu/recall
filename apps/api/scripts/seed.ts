@@ -11,7 +11,7 @@ import { applyRating, DEFAULT_SETTINGS, generateSchema, newUnit, unitOrds, type 
 const EMAIL = 'demo@example.com', PASSWORD = 'correct horse battery', DAY = 86_400_000;
 const env = loadEnv();
 if (env.production || env.STORAGE_DRIVER !== 'local') throw new Error('The seed script only runs with local drivers, never in production.');
-await connectDb(env.MONGODB_URI);
+await connectDb(env.MONGODB_URI, env.MONGODB_DB);
 await ensureIndexes();
 const s = createServices(env);
 const queue = s.queue as LocalQueue;
