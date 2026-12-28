@@ -11,6 +11,7 @@ const schema = z.object({
   NODE_ENV: z.preprocess(blank, z.string().default('development')),
   LOG_LEVEL: z.preprocess(blank, z.string().default('info')),
   MONGODB_URI: z.string().min(1),
+  MONGODB_DB: z.preprocess(blank, z.string().max(63).regex(/^[^\s/\\."$*<>:|?]+$/, 'Use letters, numbers, "-" and "_" only').optional()),
   WEB_ORIGIN: z.url().transform((u) => u.replace(/\/$/, '')),
   ALLOWED_ORIGINS: z.preprocess(blank, z.string().default('')).transform((s) => s.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean)),
   ACCESS_TOKEN_SECRET: z.string().min(32, 'Use at least 32 characters'),
@@ -46,7 +47,10 @@ const schema = z.object({
 
   VAPID_PUBLIC_KEY: opt, VAPID_PRIVATE_KEY: opt, VAPID_SUBJECT: opt,
 });
-export type Env = z.output<typeof schema> & { production: boolean };
+export type Env = Omit<z.output<typeof schema>, 'MONGODB_DB'> & { MONGODB_DB: string; production: boolean };
+
+/** The database named in a connection string. Without one, MongoDB would quietly use "test". */
+const dbInUri = (uri: string) => /^mongodb(?:\+srv)?:\/\/[^/?]+\/([^?]+)/.exec(uri)?.[1];
 
 export class ConfigError extends Error { override name = 'ConfigError'; }
 
@@ -76,5 +80,5 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   }
   if (e.AI_FALLBACK_PROVIDER === e.AI_PROVIDER) problems.push('AI_FALLBACK_PROVIDER must differ from AI_PROVIDER');
   if (problems.length) throw new ConfigError(`Invalid environment:\n${problems.map((p) => `  ${p}`).join('\n')}`);
-  return { ...e, production };
+  return { ...e, MONGODB_DB: e.MONGODB_DB ?? dbInUri(e.MONGODB_URI) ?? 'recall', production };
 }

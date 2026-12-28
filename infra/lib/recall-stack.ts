@@ -19,12 +19,12 @@ import { CfnOutput } from 'aws-cdk-lib';
 export interface Config {
   webOrigin: string; mailDomain: string; mailFrom: string; alarmEmail: string; vercelTeam: string; vercelProject: string; existingVercelProviderArn: string;
   aiProvider: string; aiFallbackProvider: string; vapidPublicKey: string; vapidSubject: string;
-  /** Settings shared with the API: model IDs, prices and limits. */
+  /** Settings shared with the API: the database name, model IDs, prices and limits. */
   settings: Record<string, string>;
 }
 
 /** Model IDs, prices and limits come from the API's example file, so there is one list of defaults. Override any of them with -c NAME=value. */
-const SETTINGS = ['OPENAI_MAIN_MODEL', 'OPENAI_FAST_MODEL', 'OPENAI_MAIN_PRICE', 'OPENAI_FAST_PRICE', 'OPENAI_EFFORT', 'ANTHROPIC_MAIN_MODEL', 'ANTHROPIC_FAST_MODEL', 'ANTHROPIC_MAIN_PRICE', 'ANTHROPIC_FAST_PRICE', 'ANTHROPIC_EFFORT', 'AI_TIMEOUT_MS', 'AI_SECTION_CHARS', 'AI_DAILY_TOKENS', 'OCR_DAILY_PAGES', 'MAX_FILE_MB', 'MAX_PAGES'];
+const SETTINGS = ['MONGODB_DB', 'OPENAI_MAIN_MODEL', 'OPENAI_FAST_MODEL', 'OPENAI_MAIN_PRICE', 'OPENAI_FAST_PRICE', 'OPENAI_EFFORT', 'ANTHROPIC_MAIN_MODEL', 'ANTHROPIC_FAST_MODEL', 'ANTHROPIC_MAIN_PRICE', 'ANTHROPIC_FAST_PRICE', 'ANTHROPIC_EFFORT', 'AI_TIMEOUT_MS', 'AI_SECTION_CHARS', 'AI_DAILY_TOKENS', 'OCR_DAILY_PAGES', 'MAX_FILE_MB', 'MAX_PAGES'];
 export function readConfig(app: App): Config {
   const get = (k: string) => String(app.node.tryGetContext(k) ?? '');
   const defaults = new Map(readFileSync(resolve(import.meta.dirname, '../../apps/api/.env.example'), 'utf8').split('\n').map((l) => /^([A-Z_]+)=(\S*)/.exec(l)).filter((m) => m !== null).map((m) => [m[1]!, m[2]!]));

@@ -41,6 +41,7 @@ Choices made where the brief left room, with the reason.
 
 ## Local development
 - `scripts/dev-db.mjs` starts MongoDB without installing it. Set `MONGODB_URI` to use your own.
+- `MONGODB_DB` names the database. Left empty, the name in `MONGODB_URI` counts, then `recall`. MongoDB's own default, `test`, is never used by accident.
 - The local text recognizer returns stored text for the sample files. For other scans it returns a notice that says so.
 
 ## Added while building

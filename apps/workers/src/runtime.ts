@@ -11,7 +11,7 @@ async function start(): Promise<Services> {
     for (const [k, v] of Object.entries(values)) if (v && !process.env[k]) process.env[k] = v;
   }
   const s = createServices(loadEnv());
-  await connectDb(s.env.MONGODB_URI);
+  await connectDb(s.env.MONGODB_URI, s.env.MONGODB_DB);
   return s;
 }
 export function services(): Promise<Services> {

@@ -8,6 +8,7 @@
     "vercelTeam": "your-team-slug",
     "vercelProject": "recall-api",
     "existingVercelProviderArn": "",
+    "MONGODB_DB": "recall",
     "aiProvider": "openai",
     "aiFallbackProvider": "",
     "vapidPublicKey": "",

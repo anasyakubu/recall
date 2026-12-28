@@ -41,5 +41,6 @@ describe('stack', () => {
     t.resourceCountIs('AWS::IAM::AccessKey', 0); t.resourceCountIs('AWS::IAM::User', 0);
     for (const f of Object.values(t.findResources('AWS::Lambda::Function'))) for (const k of Object.keys(f.Properties.Environment?.Variables ?? {})) expect(['MONGODB_URI', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'ACCESS_TOKEN_SECRET', 'LINK_SECRET', 'VAPID_PRIVATE_KEY']).not.toContain(k);
   });
+  it('gives every function the database name', () => { for (const f of Object.values(t.findResources('AWS::Lambda::Function'))) if (f.Properties.Environment?.Variables?.SECRET_ARN) expect(f.Properties.Environment.Variables.MONGODB_DB).toBe('recall'); });
   it('sends bounces and complaints to the handler', () => { t.hasResourceProperties('AWS::SES::ConfigurationSetEventDestination', { EventDestination: Match.objectLike({ MatchingEventTypes: ['bounce', 'complaint'] }) }); });
 });

@@ -18,7 +18,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173. The first start writes `apps/api/.env` with random local secrets and downloads a MongoDB program (needs internet once). To use your own database, set `MONGODB_URI` in `apps/api/.env`.
+Open http://localhost:5173. The first start writes `apps/api/.env` with random local secrets and downloads a MongoDB program (needs internet once). To use your own database, set `MONGODB_URI` (the server) and `MONGODB_DB` (the database name) in `apps/api/.env`.
 
 For a ready-made account with a month of study history, leave `pnpm dev` running and use a second terminal:
 

@@ -17,7 +17,8 @@ Browser ── recall-web (Vercel) ── /api/* ──> recall-api (Vercel) ─
 1. Create a cluster. Any tier works to start. Choose one with backups for real use.
 2. **Database Access**: add a user with the role `readWrite` on the database `recall` only, and a long random password.
 3. **Network Access**: Vercel Functions and Lambda functions have no fixed outgoing address by default, so Atlas must accept every address: add `0.0.0.0/0`. Access then depends on the password and TLS alone, so keep the password long and unique. To narrow it, give both sides fixed addresses (Vercel's static IP add-on, and a VPC with a NAT gateway for Lambda, both paid) and list only those.
-4. Copy the connection string and add the database name: `mongodb+srv://USER:PASSWORD@cluster.example.mongodb.net/recall?retryWrites=true&w=majority`. This is `MONGODB_URI`.
+4. Copy the connection string: `mongodb+srv://USER:PASSWORD@cluster.example.mongodb.net/?retryWrites=true&w=majority`. This is `MONGODB_URI`.
+5. The database name goes in its own setting, `MONGODB_DB`. Use `recall`, or the name you gave the user access to in point 2. If the address also names a database, `MONGODB_DB` wins. **The API and the workers must use the same name**, or jobs will not find the files people upload.
 
 The API creates the indexes on its first request. The workers never do.
 
@@ -100,6 +101,7 @@ Put your values in `infra/cdk.json` under `context`:
 | `vercelTeam` | Your team's slug from its Vercel address. On a personal account, the slug of your default team |
 | `vercelProject` | `recall-api` |
 | `existingVercelProviderArn` | Leave empty. If this AWS account already has an identity provider for your Vercel team, put its ARN here |
+| `MONGODB_DB` | The database name from step 1, the same as in Vercel |
 | `aiProvider`, `aiFallbackProvider` | `openai` or `anthropic`. Leave the fallback empty to turn it off |
 | `vapidPublicKey`, `vapidSubject` | From step 2. An empty key turns browser notifications off |
 
@@ -168,6 +170,7 @@ Add these to the **API** project, for **Production**. Mark the ones with a lock 
 | Variable | Value |
 | --- | --- |
 | `MONGODB_URI` 🔒 | Step 1 |
+| `MONGODB_DB` | `recall`, the same as `MONGODB_DB` in `infra/cdk.json` |
 | `WEB_ORIGIN` | `https://recall.your-domain.com` |
 | `ALLOWED_ORIGINS` | Empty, or extra web addresses separated by commas |
 | `ACCESS_TOKEN_SECRET` 🔒, `LINK_SECRET` 🔒 | Step 2 |
